@@ -1,0 +1,501 @@
+import { Application, Container, Graphics, Rectangle, Sprite, Texture, type Ticker } from 'pixi.js';
+import { DOOR_DAY, dayNumber, type DateKey } from '../calendar';
+import { easeOutBack, tween } from '../anim';
+import { artTexture, canvasTexture, drawNumber, glowTexture, numberWidth, pixelTexture, subTexture } from '../pixel';
+import { PAL, SACK, SNEGIR } from '../sprites';
+import type { ResidentId } from '../days';
+import { drawHouseArt } from './houseArt';
+import { ART_H, ART_W, HOUSE, MARGIN, WINDOWS, type Rect } from './layout';
+
+export type WindowState = 'locked' | 'available' | 'open';
+
+const RESIDENT_ART: Record<ResidentId, string[]> = { snegir: SNEGIR };
+
+const SKY_TOP = 0x050820;
+const SNOW = 0xc9d6f6;
+
+/** Ставни с номером дня, разрезанные на две створки. */
+function flapTextures(w: number, h: number, label: string, bright: boolean): [Texture, Texture] {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d')!;
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const plank = Math.floor(x / 3) % 2;
+      let col = plank ? '#8a5328' : '#9b6031';
+      if (x % 3 === 0) col = '#5c351b';
+      if (y === 0 || y === h - 1 || x === 0 || x === w - 1 || x === w / 2 - 1 || x === w / 2) col = '#4a2a14';
+      ctx.fillStyle = col;
+      ctx.fillRect(x, y, 1, 1);
+    }
+  // ромбик-прорезь на каждой створке — оттуда пробивается свет
+  for (const cx of [Math.floor(w / 4), Math.floor((w * 3) / 4)]) {
+    ctx.fillStyle = bright ? '#ffe39a' : '#e0a24f';
+    ctx.fillRect(cx - 1, 4, 2, 1);
+    ctx.fillRect(cx - 2, 5, 4, 1);
+    ctx.fillRect(cx - 1, 6, 2, 1);
+  }
+  // плашка с номером
+  const tw = numberWidth(label);
+  const ny = Math.floor(h / 2) - 1;
+  ctx.fillStyle = bright ? '#fff1c4' : '#d9c7a0';
+  ctx.fillRect(Math.floor((w - tw) / 2) - 2, ny - 2, tw + 4, 9);
+  drawNumber(ctx, label, Math.floor((w - tw) / 2), ny, bright ? '#b0281e' : '#5c351b');
+  const tex = canvasTexture(c);
+  return [subTexture(tex, 0, 0, w / 2, h), subTexture(tex, w / 2, 0, w / 2, h)];
+}
+
+/** Тёплая комнатка за окном. */
+function roomTexture(w: number, h: number): Texture {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d')!;
+  const cols = ['#ffd98a', '#f8c46a', '#efab4f', '#e39440'];
+  for (let y = 0; y < h; y++) {
+    ctx.fillStyle = cols[Math.min(Math.floor((y / h) * cols.length), cols.length - 1)];
+    ctx.fillRect(0, y, w, 1);
+  }
+  // шторки
+  ctx.fillStyle = '#c0392b';
+  ctx.fillRect(0, 0, 3, h - 6);
+  ctx.fillRect(w - 3, 0, 3, h - 6);
+  ctx.fillRect(0, 0, w, 2);
+  ctx.fillStyle = '#922b21';
+  ctx.fillRect(2, 2, 1, h - 8);
+  ctx.fillRect(w - 3, 2, 1, h - 8);
+  // переплёт
+  ctx.fillStyle = 'rgba(90,50,20,0.35)';
+  ctx.fillRect(Math.floor(w / 2), 2, 1, h - 6);
+  ctx.fillRect(3, Math.floor(h / 2) - 3, w - 6, 1);
+  // подоконник внутри
+  ctx.fillStyle = '#7a4a2a';
+  ctx.fillRect(0, h - 4, w, 4);
+  ctx.fillStyle = '#a0653a';
+  ctx.fillRect(0, h - 4, w, 1);
+  return canvasTexture(c);
+}
+
+class WindowView {
+  readonly container = new Container();
+  readonly glow: Sprite;
+  private left: Sprite;
+  private right: Sprite;
+  private flapsDim: [Texture, Texture];
+  private flapsBright: [Texture, Texture];
+  private resident?: Sprite;
+  private interior = new Container();
+  private t = Math.random() * 100;
+  state: WindowState = 'locked';
+
+  constructor(
+    readonly day: DateKey,
+    readonly rect: Rect,
+    glowTex: Texture,
+  ) {
+    const iw = rect.w - 4;
+    const ih = rect.h - 4;
+    this.container.position.set(rect.x + 2, rect.y + 2);
+
+    this.interior.addChild(new Sprite(roomTexture(iw, ih)));
+    this.interior.visible = false;
+    this.container.addChild(this.interior);
+
+    const label = String(dayNumber(day));
+    this.flapsDim = flapTextures(iw, ih, label, false);
+    this.flapsBright = flapTextures(iw, ih, label, true);
+    this.left = new Sprite(this.flapsDim[0]);
+    this.right = new Sprite(this.flapsDim[1]);
+    this.right.anchor.set(1, 0);
+    this.right.x = iw;
+    this.container.addChild(this.left, this.right);
+
+    this.glow = new Sprite(glowTex);
+    this.glow.anchor.set(0.5);
+    this.glow.blendMode = 'add';
+    this.glow.tint = 0xffa64d;
+    this.glow.position.set(rect.x + rect.w / 2, rect.y + rect.h / 2);
+    this.glow.width = rect.w * 3.2;
+    this.glow.height = rect.h * 2.6;
+
+    this.container.eventMode = 'static';
+    this.container.cursor = 'pointer';
+    this.container.hitArea = new Rectangle(-6, -8, iw + 12, ih + 14);
+  }
+
+  setResident(id: ResidentId | undefined): void {
+    if (this.resident || !id) return;
+    const tex = artTexture(RESIDENT_ART[id], PAL);
+    const s = new Sprite(tex);
+    s.anchor.set(0.5, 1);
+    s.position.set((this.rect.w - 4) / 2, this.rect.h - 4 - 3);
+    this.resident = s;
+    this.interior.addChild(s);
+  }
+
+  setState(state: WindowState): void {
+    // окошко, которое уже распахнули в этой сессии, не захлопываем обратно
+    if (this.state === 'open' && state === 'available') return;
+    this.state = state;
+    const flaps = state === 'available' ? this.flapsBright : this.flapsDim;
+    this.left.texture = flaps[0];
+    this.right.texture = flaps[1];
+    const open = state === 'open';
+    this.interior.visible = open;
+    this.left.scale.x = open ? -0.45 : 1;
+    this.right.scale.x = open ? -0.45 : 1;
+    if (this.resident) this.resident.scale.set(1);
+  }
+
+  /** Ставни распахиваются наружу, житель выпрыгивает. */
+  async open(ticker: Ticker): Promise<void> {
+    if (this.state === 'open') return;
+    this.state = 'open';
+    this.interior.visible = true;
+    if (this.resident) this.resident.scale.set(0);
+    await tween(ticker, 550, (t) => {
+      const sx = 1 - t * 1.45;
+      this.left.scale.x = sx;
+      this.right.scale.x = sx;
+    });
+    if (this.resident) {
+      const r = this.resident;
+      await tween(ticker, 380, (t) => r.scale.set(t), easeOutBack);
+    }
+  }
+
+  update(dt: number): void {
+    this.t += dt;
+    const flicker = Math.sin(this.t * 2.1) * 0.04 + Math.sin(this.t * 5.3) * 0.025 + Math.sin(this.t * 13.7) * 0.015;
+    const base = this.state === 'open' ? 0.62 : this.state === 'available' ? 0.42 + Math.sin(this.t * 3) * 0.14 : 0.2;
+    this.glow.alpha = base + flicker;
+    if (this.resident && this.state === 'open' && this.resident.scale.x === 1) {
+      this.resident.y = this.rect.h - 4 - 3 - (Math.sin(this.t * 4) > 0.85 ? 1 : 0);
+    }
+  }
+}
+
+type Flake = { s: Sprite; vy: number; vx: number; phase: number };
+type Puff = { s: Sprite; life: number; max: number; vx: number; vy: number };
+
+export class HouseScene {
+  onWindowTap: (day: DateKey) => void = () => {};
+  onSackTap: () => void = () => {};
+
+  private world = new Container();
+  private bg = new Graphics();
+  private layers: { c: Container; k: number }[] = [];
+  private windows = new Map<DateKey, WindowView>();
+  private flakes: { layer: Container; list: Flake[] }[] = [];
+  private puffs: Puff[] = [];
+  private twinkles: { s: Sprite; phase: number; speed: number; base: number }[] = [];
+  private bulbs: { s: Sprite; g: Sprite; i: number }[] = [];
+  private sack!: Sprite;
+  private sackBadge = new Sprite();
+  private view = { s: 1, ox: 0, oy: 0, w: 0, h: 0 };
+  private cam = { x: 0, y: 0, tx: 0, ty: 0 };
+  private time = 0;
+  private smokeTimer = 0;
+  private active = true;
+
+  private constructor(readonly app: Application) {}
+
+  static async create(root: HTMLElement): Promise<HouseScene> {
+    const app = new Application();
+    await app.init({
+      resizeTo: window,
+      background: SKY_TOP,
+      antialias: false,
+      roundPixels: true,
+      resolution: Math.min(window.devicePixelRatio || 1, 3),
+      autoDensity: true,
+    });
+    root.appendChild(app.canvas);
+    const scene = new HouseScene(app);
+    scene.build();
+    return scene;
+  }
+
+  private build(): void {
+    const art = drawHouseArt();
+    const glow = glowTexture();
+    const px = pixelTexture();
+
+    this.app.stage.addChild(this.bg, this.world);
+
+    const mkLayer = (k: number) => {
+      const c = new Container();
+      this.world.addChild(c);
+      this.layers.push({ c, k });
+      return c;
+    };
+    const artSprite = (canvas: HTMLCanvasElement) => {
+      const s = new Sprite(canvasTexture(canvas));
+      s.x = -MARGIN;
+      return s;
+    };
+
+    // небо + мигающие звёзды
+    const sky = mkLayer(0.15);
+    sky.addChild(artSprite(art.sky));
+    for (const p of art.stars) {
+      const s = new Sprite(px);
+      s.position.set(p.x, p.y);
+      sky.addChild(s);
+      this.twinkles.push({ s, phase: Math.random() * 6, speed: 1 + Math.random() * 2, base: 0.6 });
+    }
+    const farSnow = mkLayer(0.25);
+    const hills = mkLayer(0.4);
+    hills.addChild(artSprite(art.hills));
+
+    // дом
+    const house = mkLayer(1);
+    house.addChild(artSprite(art.house));
+    const glows = new Container();
+    for (const { day, rect } of WINDOWS) {
+      const w = new WindowView(day, rect, glow);
+      w.container.on('pointertap', () => this.onWindowTap(day));
+      this.windows.set(day, w);
+      house.addChild(w.container);
+      glows.addChild(w.glow);
+    }
+    const door = new WindowView(DOOR_DAY, HOUSE.door, glow);
+    door.container.on('pointertap', () => this.onWindowTap(DOOR_DAY));
+    this.windows.set(DOOR_DAY, door);
+    house.addChild(door.container);
+    glows.addChild(door.glow);
+
+    // гирлянда и огоньки на ёлке
+    const colors = [0xff5a4f, 0xffd257, 0x5ee08a, 0x5ab8ff];
+    [...art.garland, ...art.treeLights].forEach((p, i) => {
+      const s = new Sprite(px);
+      s.position.set(p.x, p.y);
+      s.width = s.height = 2;
+      const g = new Sprite(glow);
+      g.anchor.set(0.5);
+      g.blendMode = 'add';
+      g.position.set(p.x + 1, p.y + 1);
+      g.width = g.height = 12;
+      const c = colors[i % colors.length];
+      s.tint = c;
+      g.tint = c;
+      house.addChild(s);
+      glows.addChild(g);
+      this.bulbs.push({ s, g, i });
+    });
+
+    // дым из трубы
+    const smoke = new Container();
+    house.addChildAt(smoke, 1);
+    for (let i = 0; i < 26; i++) {
+      const s = new Sprite(px);
+      s.anchor.set(0.5);
+      s.tint = 0x9aa3c4;
+      s.visible = false;
+      smoke.addChild(s);
+      this.puffs.push({ s, life: 0, max: 1, vx: 0, vy: 0 });
+    }
+
+    // мешок Деда Мороза
+    this.sack = new Sprite(artTexture(SACK, PAL));
+    this.sack.anchor.set(0.5, 1);
+    this.sack.position.set(HOUSE.sack.x + 9, HOUSE.sack.y + 17);
+    this.sack.eventMode = 'static';
+    this.sack.cursor = 'pointer';
+    this.sack.hitArea = new Rectangle(-14, -24, 28, 28);
+    this.sack.on('pointertap', () => this.onSackTap());
+    this.sackBadge.position.set(5, -19);
+    this.sack.addChild(this.sackBadge);
+    house.addChild(this.sack);
+    house.addChild(glows);
+
+    const midSnow = mkLayer(1.1);
+    const front = mkLayer(1.6);
+    front.addChild(artSprite(art.front));
+    const nearSnow = mkLayer(1.9);
+
+    this.makeSnow(farSnow, 90, 0.45, 6, 1);
+    this.makeSnow(midSnow, 110, 0.8, 11, 1);
+    this.makeSnow(nearSnow, 40, 1, 20, 2);
+
+    this.app.ticker.add((tk) => this.update(tk));
+    this.layout();
+
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      this.cam.tx = (e.clientX / window.innerWidth - 0.5) * 2;
+      this.cam.ty = (e.clientY / window.innerHeight - 0.5) * 2;
+    });
+  }
+
+  private makeSnow(layer: Container, count: number, alpha: number, speed: number, size: number): void {
+    const list: Flake[] = [];
+    for (let i = 0; i < count; i++) {
+      const s = new Sprite(pixelTexture());
+      s.width = s.height = size;
+      s.alpha = alpha * (0.6 + Math.random() * 0.4);
+      s.position.set(Math.random() * ART_W, Math.random() * ART_H);
+      layer.addChild(s);
+      list.push({ s, vy: speed * (0.7 + Math.random() * 0.6), vx: (Math.random() - 0.5) * 3, phase: Math.random() * 6 });
+    }
+    this.flakes.push({ layer, list });
+  }
+
+  /** Масштаб сцены под экран: на телефоне — на весь экран, на широком — дом целиком. */
+  private layout(): void {
+    const sw = this.app.screen.width;
+    const sh = this.app.screen.height;
+    const s = Math.min(Math.max(sw / ART_W, sh / ART_H), sw / 216, sh / 425);
+    const ox = sw / 2 - (ART_W / 2) * s;
+    const oy = Math.min(sh - ART_H * s, Math.max(0, (sh - ART_H * s) / 2));
+    this.view = { s, ox, oy, w: sw, h: sh };
+    this.world.scale.set(s);
+    this.world.position.set(Math.round(ox), Math.round(oy));
+
+    // заливка вне арта: небо сверху, снег снизу
+    const groundY = oy + 434 * s;
+    this.bg.clear().rect(0, 0, sw, sh).fill(SKY_TOP).rect(0, groundY, sw, sh - groundY).fill(SNOW);
+  }
+
+  private update(tk: Ticker): void {
+    if (!this.active) return;
+    const dt = Math.min(tk.deltaMS / 1000, 0.05);
+    this.time += dt;
+    if (this.app.screen.width !== this.view.w || this.app.screen.height !== this.view.h) this.layout();
+
+    // параллакс
+    this.cam.x += (this.cam.tx - this.cam.x) * Math.min(1, dt * 4);
+    this.cam.y += (this.cam.ty - this.cam.y) * Math.min(1, dt * 4);
+    for (const { c, k } of this.layers) {
+      c.x = -this.cam.x * 5 * (k - 1);
+      c.y = -this.cam.y * 3 * (k - 1);
+    }
+
+    // снег: падает по всей видимой области
+    const { s, ox, oy, w, h } = this.view;
+    const left = -ox / s - 10;
+    const right = (w - ox) / s + 10;
+    const top = -oy / s - 10;
+    const bottom = (h - oy) / s + 10;
+    for (const { list } of this.flakes)
+      for (const f of list) {
+        f.s.y += f.vy * dt;
+        f.s.x += (f.vx + Math.sin(this.time * 1.3 + f.phase) * 4) * dt;
+        if (f.s.y > bottom) {
+          f.s.y = top;
+          f.s.x = left + Math.random() * (right - left);
+        }
+        if (f.s.x < left) f.s.x = right;
+        if (f.s.x > right) f.s.x = left;
+      }
+
+    // дым
+    this.smokeTimer -= dt;
+    if (this.smokeTimer <= 0) {
+      this.smokeTimer = 0.22;
+      const p = this.puffs.find((p) => p.life <= 0);
+      if (p) {
+        p.max = p.life = 2.6 + Math.random();
+        p.vx = 3 + Math.random() * 3;
+        p.vy = -9 - Math.random() * 4;
+        p.s.position.set(HOUSE.smoke.x + (Math.random() - 0.5) * 4, HOUSE.smoke.y);
+        p.s.visible = true;
+      }
+    }
+    for (const p of this.puffs) {
+      if (p.life <= 0) continue;
+      p.life -= dt;
+      const age = 1 - p.life / p.max;
+      p.s.x += (p.vx + Math.sin(this.time + p.max * 9) * 2) * dt;
+      p.s.y += p.vy * dt;
+      p.s.width = p.s.height = Math.round(2 + age * 7);
+      p.s.alpha = 0.55 * (1 - age);
+      if (p.life <= 0) p.s.visible = false;
+    }
+
+    for (const t of this.twinkles) t.s.alpha = t.base + Math.sin(this.time * t.speed + t.phase) * 0.4;
+
+    // гирлянда: волна огоньков
+    for (const b of this.bulbs) {
+      const on = Math.sin(this.time * 2.5 - b.i * 0.7) > -0.3;
+      b.s.alpha = on ? 1 : 0.35;
+      b.g.alpha = on ? 0.55 : 0.08;
+    }
+
+    for (const win of this.windows.values()) win.update(dt);
+  }
+
+  setWindow(day: DateKey, state: WindowState, resident?: ResidentId): void {
+    const w = this.windows.get(day);
+    if (!w) return;
+    w.setResident(resident);
+    w.setState(state);
+  }
+
+  async openWindow(day: DateKey, resident?: ResidentId): Promise<void> {
+    const w = this.windows.get(day);
+    if (!w) return;
+    w.setResident(resident);
+    await w.open(this.app.ticker);
+  }
+
+  setSackCount(count: number, bounce = false): void {
+    if (count > 0) {
+      const label = String(count);
+      const c = document.createElement('canvas');
+      c.width = numberWidth(label) + 4;
+      c.height = 9;
+      const ctx = c.getContext('2d')!;
+      ctx.fillStyle = '#ffd257';
+      ctx.fillRect(1, 0, c.width - 2, 9);
+      ctx.fillRect(0, 1, c.width, 7);
+      drawNumber(ctx, label, 2, 2, '#7a1d14');
+      this.sackBadge.texture = canvasTexture(c);
+      this.sackBadge.visible = true;
+    } else {
+      this.sackBadge.visible = false;
+    }
+    if (bounce) {
+      const sk = this.sack;
+      tween(this.app.ticker, 700, (t) => {
+        const k = Math.sin(t * Math.PI * 3) * (1 - t);
+        sk.scale.set(1 - k * 0.15, 1 + k * 0.25);
+      });
+    }
+  }
+
+  /** Наклон телефона для параллакса. На iOS нужно разрешение — вызывать из обработчика тапа. */
+  async enableTilt(): Promise<void> {
+    const DOE = window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> } | undefined;
+    if (!DOE) return;
+    try {
+      if (typeof DOE.requestPermission === 'function' && (await DOE.requestPermission()) !== 'granted') return;
+    } catch {
+      return;
+    }
+    let base: { b: number; g: number } | undefined;
+    window.addEventListener('deviceorientation', (e) => {
+      if (e.beta == null || e.gamma == null) return;
+      base ??= { b: e.beta, g: e.gamma };
+      // медленно подтягиваем «ноль» к текущему положению телефона
+      base.b += (e.beta - base.b) * 0.01;
+      base.g += (e.gamma - base.g) * 0.01;
+      this.cam.tx = Math.max(-1, Math.min(1, (e.gamma - base.g) / 20));
+      this.cam.ty = Math.max(-1, Math.min(1, (e.beta - base.b) / 20));
+    });
+  }
+
+  /** Спрятать дом, пока на том же канвасе идёт мини-игра. */
+  suspend(): void {
+    this.active = false;
+    this.world.visible = false;
+    this.bg.visible = false;
+  }
+
+  restore(): void {
+    this.active = true;
+    this.world.visible = true;
+    this.bg.visible = true;
+  }
+}

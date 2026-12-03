@@ -1,0 +1,563 @@
+:root {
+  --night: #050820;
+  --ink: #1a1626;
+  --paper: #fff6e0;
+  --gold: #ffd257;
+  --red: #c0392b;
+  --wood: #6b3e22;
+  --snow: #eef3ff;
+  --font: 'Tiny5', system-ui, sans-serif;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--night);
+  color: var(--snow);
+  font-family: var(--font);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#app,
+#app canvas {
+  position: fixed;
+  inset: 0;
+  display: block;
+  touch-action: none;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.btn {
+  border: 0;
+  padding: 12px 20px;
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--ink);
+  background: var(--gold);
+  box-shadow:
+    inset -3px -3px 0 #c8922a,
+    inset 3px 3px 0 #fff0b0,
+    0 0 0 3px var(--ink);
+  touch-action: manipulation;
+}
+
+.btn:active {
+  transform: translateY(2px);
+}
+
+.btn-ghost {
+  background: #d8dff2;
+  box-shadow:
+    inset -3px -3px 0 #9aa6c4,
+    inset 3px 3px 0 #ffffff,
+    0 0 0 3px var(--ink);
+}
+
+.btn-small {
+  padding: 8px 14px;
+  font-size: 15px;
+}
+
+/* «Пиксельная» рамка карточек */
+.pixel-card,
+.bubble,
+.reward,
+.bag,
+.login-box {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    inset -4px -4px 0 #e6d6ae,
+    0 8px 0 3px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Оверлеи ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px 16px calc(16px + var(--safe-bottom));
+  background: rgba(5, 8, 32, 0.35);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.overlay.show {
+  opacity: 1;
+}
+
+.overlay.show > * {
+  transform: none;
+}
+
+.overlay > * {
+  transform: translateY(24px);
+  transition: transform 0.25s;
+}
+
+/* ---------- Облачко жителя ---------- */
+.bubble {
+  position: relative;
+  width: min(100%, 440px);
+  padding: 16px 18px 18px;
+}
+
+.bubble::before {
+  content: '';
+  position: absolute;
+  top: -14px;
+  left: 42px;
+  width: 0;
+  height: 0;
+  border: 10px solid transparent;
+  border-bottom-color: var(--ink);
+  border-top: 0;
+}
+
+.bubble-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bubble-portrait {
+  width: 56px;
+  image-rendering: pixelated;
+}
+
+.bubble-name {
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.bubble-date {
+  margin-left: auto;
+  font-size: 14px;
+  opacity: 0.6;
+}
+
+.bubble-text {
+  min-height: 4.2em;
+  margin: 12px 0 16px;
+  font-size: 19px;
+  line-height: 1.35;
+}
+
+.bubble-actions {
+  display: flex;
+  gap: 14px;
+  justify-content: flex-end;
+}
+
+/* ---------- Награда ---------- */
+.reward-overlay {
+  align-items: center;
+  background: rgba(5, 8, 32, 0.7);
+}
+
+.reward {
+  width: min(100%, 360px);
+  padding: 20px;
+  text-align: center;
+}
+
+.reward-title {
+  margin: 0 0 14px;
+  font-size: 28px;
+  color: var(--red);
+}
+
+.reward-sack {
+  display: block;
+  width: 72px;
+  margin: 14px auto;
+  image-rendering: pixelated;
+}
+
+.coupon {
+  position: relative;
+  padding: 14px 16px;
+  text-align: left;
+  color: var(--ink);
+  background: repeating-linear-gradient(-45deg, #ffe7a3 0 8px, #ffde8a 8px 16px);
+  outline: 3px dashed var(--red);
+  outline-offset: -8px;
+}
+
+.coupon-kind {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--red);
+}
+
+.coupon-title {
+  margin: 4px 0;
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.coupon-note {
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.coupon-date {
+  margin-top: 6px;
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+.coupon.used {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.coupon.used .coupon-title {
+  text-decoration: line-through;
+  text-decoration-thickness: 3px;
+}
+
+/* ---------- Мешок ---------- */
+.bag {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(100%, 440px);
+  max-height: calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom));
+  padding: 16px 18px 18px;
+}
+
+.bag-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bag-head h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.bag-sack {
+  width: 40px;
+  image-rendering: pixelated;
+}
+
+.bag-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px;
+}
+
+.bag-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.bag-item .coupon {
+  align-self: stretch;
+}
+
+.bag-confirm {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bag-used {
+  font-size: 14px;
+  opacity: 0.6;
+}
+
+.bag-empty {
+  margin: 8px 0;
+  font-size: 17px;
+  line-height: 1.35;
+}
+
+.barcode-overlay {
+  align-items: center;
+  background: #fff;
+}
+
+.barcode-img {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+/* ---------- Тост ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  top: calc(16px + var(--safe-top));
+  z-index: 30;
+  padding: 10px 16px;
+  font-size: 17px;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 0 0 3px var(--ink);
+  white-space: nowrap;
+  transform: translate(-50%, -120%);
+  opacity: 0;
+  transition:
+    transform 0.25s,
+    opacity 0.25s;
+  pointer-events: none;
+}
+
+.toast.show {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
+.preview-badge {
+  position: fixed;
+  left: 8px;
+  top: calc(8px + var(--safe-top));
+  z-index: 10;
+  padding: 4px 8px;
+  font-size: 12px;
+  color: var(--ink);
+  background: var(--gold);
+  box-shadow: 0 0 0 2px var(--ink);
+  pointer-events: none;
+}
+
+/* ---------- Вход ---------- */
+.login {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(5, 8, 32, 0.72);
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+.login.show {
+  opacity: 1;
+}
+
+.login-box {
+  width: min(100%, 380px);
+  padding: 22px 18px;
+  text-align: center;
+}
+
+.login-title {
+  margin: 0 0 20px;
+  font-size: 22px;
+  line-height: 1.3;
+}
+
+.login-cells {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.login-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 62px;
+  font-size: 34px;
+  font-weight: 400;
+  background: #fff;
+  box-shadow:
+    0 0 0 3px var(--ink),
+    inset 0 -4px 0 #d6dcef;
+}
+
+.login-cell.active {
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 0 6px var(--gold);
+}
+
+.login-cells.ok .login-cell {
+  background: #c8f0c0;
+}
+
+/* Настоящий input растянут поверх клеточек и невидим: тап по ним открывает клавиатуру */
+.login-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  font-size: 16px; /* чтобы iOS не зумил */
+  color: transparent;
+  caret-color: transparent;
+  border: 0;
+  background: transparent;
+}
+
+.login-hint {
+  min-height: 1.3em;
+  margin: 16px 0 0;
+  font-size: 18px;
+  color: var(--red);
+}
+
+.login-cells.ok + .login-hint {
+  color: #2f7a4c;
+}
+
+.shake {
+  animation: shake 0.5s;
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-10px);
+  }
+  40% {
+    transform: translateX(9px);
+  }
+  60% {
+    transform: translateX(-6px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+/* ---------- Мини-игра ---------- */
+.game {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  touch-action: none;
+}
+
+.game.closing {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.game-hud {
+  position: absolute;
+  top: calc(10px + var(--safe-top));
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  pointer-events: none;
+}
+
+.hearts {
+  display: flex;
+  gap: 4px;
+}
+
+.hearts img {
+  width: 26px;
+  image-rendering: pixelated;
+}
+
+.progress {
+  position: relative;
+  flex: 1;
+  height: 10px;
+  margin-right: 18px;
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.progress-fill {
+  width: 0;
+  height: 100%;
+  background: var(--gold);
+}
+
+.progress-bird {
+  position: absolute;
+  top: -14px;
+  width: 30px;
+  transform: translateX(-50%);
+  image-rendering: pixelated;
+}
+
+.progress-flag {
+  position: absolute;
+  right: -16px;
+  top: -16px;
+  width: 22px;
+  image-rendering: pixelated;
+}
+
+.game-close {
+  pointer-events: auto;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  font-size: 20px;
+  color: var(--snow);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.game-msg {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(5, 8, 32, 0.45);
+}
+
+.game-msg.show {
+  display: flex;
+}
+
+.game-msg .pixel-card {
+  width: min(100%, 360px);
+  padding: 20px;
+  text-align: center;
+}
+
+.game-msg p {
+  margin: 0 0 18px;
+  font-size: 20px;
+  line-height: 1.35;
+}
+
+body:has(.game) .preview-badge {
+  display: none;
+}

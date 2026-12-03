@@ -1,0 +1,21 @@
+service: advent
+image: advent
+
+servers:
+  web:
+    - 165.227.170.99
+
+proxy:
+  ssl: true
+  host: advent.light-flight.dev
+  app_port: 80
+  healthcheck:
+    path: /
+
+# Локальный реестр: образ уходит на сервер через SSH, без Docker Hub
+registry:
+  server: localhost:5555
+
+builder:
+  arch: amd64
+  driver: docker

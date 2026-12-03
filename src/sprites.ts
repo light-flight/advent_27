@@ -1,0 +1,179 @@
+// Пиксельные спрайты жителей и предметов.
+import type { Palette } from './pixel';
+
+export const PAL: Palette = {
+  k: '#1a1626', // чёрный
+  d: '#3a3550', // тёмно-серый
+  g: '#7d8aa8', // серо-голубой
+  l: '#aeb8cf', // светло-серый
+  r: '#e5533f', // красный
+  R: '#a8352e', // тёмно-красный
+  w: '#eef3ff', // снег / белый
+  W: '#b9c6e6', // тень снега
+  e: '#ffffff', // блик
+  b: '#2b2333', // клюв
+  o: '#d99a5b', // лапки / морковка
+  y: '#c8843f', // светлое дерево
+  Y: '#8a5328', // тёмное дерево
+  t: '#7a4a2a', // кора
+  T: '#4f2e19', // тёмная кора
+  s: '#6c7690', // камень
+  S: '#4d5570', // тёмный камень
+  G: '#ffd257', // золото
+  n: '#2f7a4c', // хвоя
+  N: '#1f5536', // тёмная хвоя
+  p: '#8b8fa3', // древко
+};
+
+/** Снегирь, смотрит вправо. 16×14 */
+export const SNEGIR = [
+  '......kkkk......',
+  '.....kkkkkkk....',
+  '....kkkkkkekk...',
+  '....kkkkkkkkkbb.',
+  '...ggkkkrrkkbb..',
+  '..gggggrrrrrr...',
+  '.dgggggrrrrrrr..',
+  'ddwwwggrrrrrrrr.',
+  'dddwwwlrrrrrrrr.',
+  '.dddddlrrrrrrr..',
+  '..dddddRrrrrRR..',
+  '...ddd.RRRRRR...',
+  '........o..o....',
+  '.......oo.oo....',
+];
+
+/** Снегирь без лапок — сидит на санках. */
+export const SNEGIR_SITTING = SNEGIR.slice(0, 12);
+
+/** Санки, нос вправо. 22×4 */
+export const SLED = [
+  '..yyyyyyyyyyyyyyyy...r',
+  '..YYYYYYYYYYYYYYYY..r.',
+  '...r...r......r...rr..',
+  '.rrrrrrrrrrrrrrrrrr...',
+];
+
+export const STUMP = [
+  '..wwwwwwww..',
+  '.wwwwwwwwww.',
+  '.tTttTttTtt.',
+  '.tttTtttttt.',
+  '.ttTtttTttt.',
+  '.tttttTtttt.',
+  'wttTtttttTw.',
+  'wwtttttTttww',
+  'wwwwwwwwwwww',
+];
+
+export const ROCK = [
+  '....wwwww.....',
+  '..wwwwwwwww...',
+  '.wsswwwwwsss..',
+  '.sSssssSsssss.',
+  'sssSsssssSsss.',
+  'ssssssSsssssSs',
+  'wSsssssssSsssw',
+  'wwwwwwwwwwwwww',
+];
+
+export const SNOWMAN = [
+  '....kkkk....',
+  '....kkkk....',
+  '...kkkkkk...',
+  '...wwwwww...',
+  '..wwkwwkww..',
+  '..wwwwwoooo.',
+  '..Wwwwwwww..',
+  '..rrrrrrrr..',
+  '..WwwrRwww..',
+  '.Wwwwrwwwww.',
+  '.Wwwwwkwwww.',
+  'WWwwwwwwwwww',
+  'WWwwwwkwwwww',
+  'WWwwwwwwwwww',
+  '.WWwwwwwwww.',
+  '..WWwwwwww..',
+];
+
+export const FIR = [
+  '.......n.......',
+  '......nnn......',
+  '.....nnNnn.....',
+  '....wwnnnww....',
+  '....nNnnnnn....',
+  '...nnnnnNnnn...',
+  '..wwwnnnnnwww..',
+  '...nnNnnnnnn...',
+  '..nnnnnnnNnnn..',
+  '.nnNnnnnnnnnnn.',
+  'wwwwnnnnnnnwwww',
+  '..nnnnnnNnnnn..',
+  '.nnnNnnnnnnNnn.',
+  'nnnnnnnnnnnnnnn',
+  '......TtT......',
+  '......TtT......',
+];
+
+export const HEART = [
+  '.rr.rr.',
+  'rerrrrr',
+  'rrrrrrr',
+  '.rrrrr.',
+  '..rrr..',
+  '...r...',
+];
+
+export const HEART_EMPTY = [
+  '.dd.dd.',
+  'd..d..d',
+  'd.....d',
+  '.d...d.',
+  '..d.d..',
+  '...d...',
+];
+
+/** Финишный флажок. */
+export const FLAG = [
+  'pGGGGGGGG',
+  'prrrrrrrG',
+  'prwrrrwrG',
+  'prrrrrrrG',
+  'prrwrrrr.',
+  'pGGGGG...',
+  'p........',
+  'p........',
+  'p........',
+  'p........',
+  'p........',
+  'p........',
+  'p........',
+  'p........',
+  'p........',
+  'p........',
+  'p........',
+  'p........',
+  'p........',
+  'p........',
+];
+
+/** Мешок Деда Мороза. 18×18 */
+export const SACK = [
+  '.....GG..GG.......',
+  '......GGGG........',
+  '.......GG.........',
+  '......RRRR........',
+  '.....rrrrrr.......',
+  '....rrrrrrrr......',
+  '...rrrrrrrrrr.....',
+  '..rrrrrrrrrrrr....',
+  '..rrrrrrrrrrrrr...',
+  '.rrrrrRrrrrrrrrr..',
+  '.rrrrrrrrrrrRrrr..',
+  '.rrrRrrrrrrrrrrrr.',
+  '.rrrrrrrrrrrrrrrr.',
+  '.RrrrrrrrrrrrrrrR.',
+  '..RRrrrrrrrrrrRR..',
+  'wwwRRRRRRRRRRRRwww',
+  'wwwwwwwwwwwwwwwwww',
+];
