@@ -46,10 +46,14 @@ const BALL_MIN = 0.9;
 const ballMax = (progress: number) => 1.2 + 0.6 * progress;
 /** Размер спрайта кома в арт-пикселях при масштабе 1. */
 const BALL_SIZE = 10;
-/** Заяц: прыжок вверх на HARE_JUMP за HARE_AIR секунд, потом сидит до конца периода. */
+/**
+ * Заяц: прыжок на HARE_JUMP вверх и HARE_HOP вверх по склону (навстречу снегирю)
+ * за HARE_AIR секунд, потом сидит до конца периода.
+ */
 const HARE_PERIOD = 1;
 const HARE_AIR = 0.55;
 const HARE_JUMP = 24;
+const HARE_HOP = 14;
 /**
  * Ширина обрыва — столько секунд пути на скорости в этом месте. Низкий прыжок длится ~0,58 с,
  * высокий ~0,93 с: тапом не перелететь, долгим нажатием — с запасом.
@@ -379,9 +383,12 @@ class SledGame {
       case 'stump':
         make(this.tex.stump, 12, 9);
         return 0;
-      case 'rock':
-        make(this.tex.rock, 14, 8);
+      case 'rock': {
+        // камень лежит на склоне, а не стоит горизонтально
+        const o = make(this.tex.rock, 14, 8);
+        o.s.rotation = ANGLE;
         return 0;
+      }
       case 'snowman':
         make(this.tex.snowman, 14, 23);
         return 0;
@@ -394,9 +401,13 @@ class SledGame {
         this.setBallScale(o, BALL_START);
         return 0;
       }
-      case 'hare':
-        make(this.tex.hare, 10, 10);
+      case 'hare': {
+        // скачет навстречу, как только показался на экране, — ставим чуть дальше
+        const o = make(this.tex.hare, 10, 10);
+        const v = HARE_HOP / HARE_PERIOD;
+        o.x = meet + ((this.gw + 16 - PLAYER_X) * v) / (speed + v);
         return 0;
+      }
       case 'crow': {
         const o = make(this.tex.crow[0], 12, 6, { alt: CROW_ALT, move: CROW_SPEED });
         o.s.anchor.set(0.5, 0.5);
@@ -661,7 +672,9 @@ class SledGame {
       }
       if (o.kind === 'hare') {
         const t = (this.time + o.phase) % HARE_PERIOD;
-        o.alt = t < HARE_AIR ? HARE_JUMP * Math.sin((Math.PI * t) / HARE_AIR) : 0;
+        const air = t < HARE_AIR;
+        o.alt = air ? HARE_JUMP * Math.sin((Math.PI * t) / HARE_AIR) : 0;
+        if (air && o.x - this.d < this.gw + 16 - PLAYER_X) o.x -= (HARE_HOP / HARE_AIR) * dt;
       }
       if (o.hit || this.invuln > 0) continue;
       if (o.kind === 'cliff') {
