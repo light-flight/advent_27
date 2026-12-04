@@ -120,7 +120,7 @@ export function playMosquito(app: Application, params: MosquitoParams, replay = 
 
 class MosquitoGame {
   private root: HTMLElement;
-  private hud: { hearts: HTMLElement; fill: HTMLElement; moon: HTMLElement; count: HTMLElement };
+  private hud: { hearts: HTMLElement; fill: HTMLElement; count: HTMLElement };
   private msg: HTMLElement;
   private say: HTMLElement;
   private banner: HTMLElement;
@@ -198,9 +198,10 @@ class MosquitoGame {
   ) {
     const heartsEl = el('div', 'hearts');
     const fill = el('div', 'progress-fill');
-    const moon = el('img', 'progress-bird progress-moon') as HTMLImageElement;
+    // луна — в начале ночи, солнце — в конце; обе стоят на месте, ночь идёт заливкой
+    const moon = el('img', 'progress-moon') as HTMLImageElement;
     moon.src = artDataUrl(MOON_ICON, GP, 3);
-    const sun = el('img', 'progress-flag progress-sun') as HTMLImageElement;
+    const sun = el('img', 'progress-sun') as HTMLImageElement;
     sun.src = artDataUrl(SUN_ICON, GP, 3);
     const progress = el('div', 'progress progress-night', [fill, moon, sun]);
     const close = el('button', 'game-close', ['✕']);
@@ -208,7 +209,7 @@ class MosquitoGame {
     const bugIcon = el('img') as HTMLImageElement;
     bugIcon.src = artDataUrl(MOSQUITO_UP, GP, 3);
     const count = el('span', '', ['0']);
-    this.hud = { hearts: heartsEl, fill, moon, count };
+    this.hud = { hearts: heartsEl, fill, count };
     this.msg = el('div', 'game-msg');
     this.say = el('div', 'bear-say');
     this.banner = el('div', 'game-banner');
@@ -768,7 +769,6 @@ class MosquitoGame {
 
     const p = Math.min(this.night / this.params.duration, 1);
     this.hud.fill.style.width = `${p * 100}%`;
-    this.hud.moon.style.left = `${p * 100}%`;
   }
 
   private updateBear(dt: number): void {

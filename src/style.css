@@ -775,14 +775,28 @@ button {
 }
 
 /* ---------- Игра «Комары» ---------- */
+/* Луна в начале полоски ночи, солнце в конце — обе по центру полоски по вертикали */
+.progress-night {
+  margin-left: 14px;
+}
+
+.progress-moon,
+.progress-sun {
+  position: absolute;
+  top: 50%;
+  image-rendering: pixelated;
+}
+
 .progress-moon {
-  top: -12px;
+  left: 0;
   width: 26px;
+  transform: translate(-50%, -50%);
 }
 
 .progress-sun {
-  top: -16px;
+  right: 0;
   width: 30px;
+  transform: translate(50%, -50%);
 }
 
 .swat-count {
