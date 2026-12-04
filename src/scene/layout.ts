@@ -5,7 +5,7 @@ import type { DateKey } from '../calendar';
 export const ART_W = 240;
 export const ART_H = 520;
 /** Запас по краям слоёв для параллакса. */
-export const MARGIN = 12;
+export const MARGIN = 24;
 
 export type Rect = { x: number; y: number; w: number; h: number };
 

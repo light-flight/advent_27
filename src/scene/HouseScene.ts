@@ -395,8 +395,8 @@ export class HouseScene {
     this.cam.x += (this.cam.tx - this.cam.x) * Math.min(1, dt * 4);
     this.cam.y += (this.cam.ty - this.cam.y) * Math.min(1, dt * 4);
     for (const { c, k } of this.layers) {
-      c.x = -this.cam.x * 12 * (k - 1);
-      c.y = -this.cam.y * 7 * (k - 1);
+      c.x = -this.cam.x * 20 * (k - 1);
+      c.y = -this.cam.y * 12 * (k - 1);
     }
 
     // снег: падает по всей видимой области
@@ -512,8 +512,9 @@ export class HouseScene {
       // наклоны ощущаются, а если лечь с телефоном — картинка потихоньку встанет на место
       base.b += (e.beta - base.b) * 0.0015;
       base.g += (e.gamma - base.g) * 0.0015;
-      this.cam.tx = Math.max(-1, Math.min(1, (e.gamma - base.g) / 20));
-      this.cam.ty = Math.max(-1, Math.min(1, (e.beta - base.b) / 20));
+      // полный сдвиг уже при наклоне на 15°
+      this.cam.tx = Math.max(-1, Math.min(1, (e.gamma - base.g) / 15));
+      this.cam.ty = Math.max(-1, Math.min(1, (e.beta - base.b) / 15));
     });
   }
 

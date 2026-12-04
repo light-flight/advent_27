@@ -28,6 +28,7 @@ export function ticket(reward: Reward, day: DateKey, opts: TicketOptions = {}): 
 
   if (opts.used) {
     root.append(el('div', `ticket-stamp${opts.stampIn ? ' stamp-in' : ''}`, ['Использован']));
+    if (opts.stampIn) sfx.stamp();
     return root;
   }
 

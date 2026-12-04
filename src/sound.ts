@@ -194,6 +194,15 @@ export const sfx = {
     noise({ dur: 0.12, vol: 0.12, at: 0.32, f: 2500, q: 0.6 });
   },
 
+  /** Штамп «Использован» прихлопнули — глухое «бух» печати о бумагу. */
+  stamp() {
+    // штамп падает с размаха (анимация 0,45 с), удар — примерно на 0,15 с
+    const at = 0.15;
+    tone({ f: 150, to: 70, dur: 0.12, vol: 0.4, type: 'sine', at, attack: 0.001 });
+    noise({ dur: 0.07, vol: 0.3, at, filter: 'lowpass', f: 1500, attack: 0.001 });
+    noise({ dur: 0.02, vol: 0.15, at, filter: 'bandpass', f: 3000, attack: 0.001 });
+  },
+
   /** Прыжок — «пью» вверх. */
   jump() {
     tone({ f: 300, to: 620, dur: 0.12, vol: 0.07 });
