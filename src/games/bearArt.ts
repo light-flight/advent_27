@@ -109,13 +109,13 @@ export const PILLOW = (() => {
 
 /** Одеяло-лоскутное, под ним медвежонок. Левый край укрывает подбородок. */
 export const QUILT = (() => {
-  const W = 108;
+  const W = 86;
   const H = 36;
   const p = new Painter(W, H);
   const ox = 1;
   const inBody = (x: number, y: number) => {
     const e = (cx: number, cy: number, rx: number, ry: number) => ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1;
-    return e(ox + 34, 19, 34, 15) || e(ox + 78, 22, 26, 11) || (y >= 22 && y <= 33 && x >= ox && x <= ox + 102);
+    return e(ox + 30, 19, 30, 15) || e(ox + 62, 22, 22, 11) || (y >= 22 && y <= 33 && x >= ox && x <= ox + 78);
   };
   const top = (x: number) => {
     for (let y = 0; y < H; y++) if (inBody(x, y)) return y;
@@ -158,20 +158,20 @@ export const FEET = (() => {
 })();
 
 export const BED = (() => {
-  const W = 152;
+  const W = 128;
   const H = 54;
   const p = new Painter(W, H);
   // изголовье
   p.rect(1, 6, 10, 48, 'Y').rect(2, 6, 2, 48, 'y').rect(4, 14, 5, 2, 't').rect(4, 22, 5, 2, 't');
   p.ellipse(6, 5, 4, 4, (x, y) => (x + y < 9 ? 'e' : 'y'));
   // матрас и рама
-  p.rect(11, 30, 136, 6, 'w').rect(11, 34, 136, 2, 'W');
-  p.rect(11, 36, 136, 6, 'y').rect(11, 41, 136, 1, 'Y');
-  for (let x = 20; x < 140; x += 14) p.rect(x, 38, 6, 1, 'Y');
-  p.rect(13, 42, 4, 12, 'Y').rect(139, 42, 4, 12, 'Y');
+  p.rect(11, 30, 112, 6, 'w').rect(11, 34, 112, 2, 'W');
+  p.rect(11, 36, 112, 6, 'y').rect(11, 41, 112, 1, 'Y');
+  for (let x = 20; x < 116; x += 14) p.rect(x, 38, 6, 1, 'Y');
+  p.rect(13, 42, 4, 12, 'Y').rect(115, 42, 4, 12, 'Y');
   // изножье
-  p.rect(143, 24, 7, 30, 'Y').rect(144, 24, 2, 30, 'y');
-  p.ellipse(146.5, 23, 3.5, 3.5, (x, y) => (x + y < 167 ? 'e' : 'y'));
+  p.rect(119, 24, 7, 30, 'Y').rect(120, 24, 2, 30, 'y');
+  p.ellipse(122.5, 23, 3.5, 3.5, (x, y) => (x + y < 143 ? 'e' : 'y'));
   return p.outline().rows();
 })();
 

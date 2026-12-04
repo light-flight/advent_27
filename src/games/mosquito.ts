@@ -97,7 +97,7 @@ const TARGETS: { t: Target; w: number }[] = [
   { t: { part: 'feet', x: 6, y: 7 }, w: 1.5 },
   { t: { part: 'feet', x: 12, y: 11 }, w: 1.5 },
   { t: { part: 'quilt', x: 17, y: 9 }, w: 1 }, // лапа
-  { t: { part: 'quilt', x: 70, y: 12 }, w: 0.8 },
+  { t: { part: 'quilt', x: 55, y: 12 }, w: 0.8 },
 ];
 
 export function playMosquito(app: Application, params: MosquitoParams, replay = false): Promise<boolean> {
@@ -259,7 +259,7 @@ class MosquitoGame {
     const feetC = new Container();
     // пятки качаются от нижнего края
     feetC.pivot.set(9, 20);
-    feetC.position.set(137 + 9, 9 + 20);
+    feetC.position.set(110 + 9, 5 + 20);
     this.feet.texture = artTexture(FEET, GP);
     feetC.addChild(this.feet);
     const quiltC = new Container();
@@ -294,14 +294,14 @@ class MosquitoGame {
   private layout(): void {
     const sw = (this.screenW = this.app.screen.width);
     const sh = (this.screenH = this.app.screen.height);
-    // кровать с пятками — 158 арт-пикселей: на телефоне она во всю ширину, комары крупнее
+    // на телефоне сцена во всю ширину — комары крупнее, по ним проще попасть
     this.scale = Math.min(sw / 162, sh / 250);
     this.gw = Math.ceil(sw / this.scale);
     this.gh = Math.ceil(sh / this.scale);
     this.world.scale.set(this.scale);
 
     const floorY = Math.round(this.gh * 0.74);
-    this.bx = Math.round(this.gw / 2 - 78);
+    this.bx = Math.round(this.gw / 2 - 66);
     this.by = floorY - 53;
     this.bear.position.set(this.bx, this.by);
     this.slippers.position.set(this.bx + 14, floorY + 5);
