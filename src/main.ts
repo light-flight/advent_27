@@ -70,9 +70,25 @@ async function main() {
       await scene.openWindow(day, content.resident);
 
       if (store.isDone(day)) {
-        const close = showBubble(content, content.doneLine, [
-          { label: 'Пока!', primary: true, onClick: () => close() },
-        ]);
+        const replay = content.replay;
+        const again = await new Promise<boolean>((resolve) => {
+          const close = showBubble(
+            content,
+            content.doneLine,
+            replay
+              ? [
+                  { label: 'Пока!', onClick: () => close().then(() => resolve(false)) },
+                  { label: replay.action, primary: true, onClick: () => close().then(() => resolve(true)) },
+                ]
+              : [{ label: 'Пока!', primary: true, onClick: () => close().then(() => resolve(false)) }],
+          );
+        });
+        // повторный заезд просто для удовольствия: прогресс и награды не трогаем
+        if (again) {
+          scene.suspend();
+          await playSled(scene.app, content.check.params, true);
+          scene.restore();
+        }
         return;
       }
 

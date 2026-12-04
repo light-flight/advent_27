@@ -17,6 +17,8 @@ export type HouseArt = {
   stars: Point[];
   /** Огоньки на ёлке. */
   treeLights: Point[];
+  /** Тёплые огоньки: фонарь у двери, окошко дальней избушки. */
+  warmLights: (Point & { r: number; far?: boolean })[];
 };
 
 const layer = () => {
@@ -34,6 +36,33 @@ const px = (ctx: Ctx, x: number, y: number, color: string, w = 1, h = 1) => {
   ctx.fillStyle = color;
   ctx.fillRect(Math.round(x), Math.round(y), w, h);
 };
+
+/** Пиксельная картинка из строк: символ → цвет по палитре, остальное прозрачно. */
+const sprite = (ctx: Ctx, x: number, y: number, rows: string[], pal: Record<string, string>) =>
+  rows.forEach((row, sy) => [...row].forEach((ch, sx) => pal[ch] && px(ctx, x + sx, y + sy, pal[ch])));
+
+const DECOR: Record<string, string> = {
+  k: '#3b2213', w: '#eef3ff', W: '#e9dcc0', r: '#c4473a', R: '#e5533f', y: '#ffd257', Y: '#fff3b0',
+  g: '#2f7a4c', G: '#1f5536', b: '#c07a3e', h: '#d1a06a', i: '#ffffff', m: '#a9b6d6', M: '#6f7d9e', d: '#1b2756', s: '#8da0d6', o: '#ffcf6a',
+};
+
+// мелочи, которые висят под подоконниками
+const ROWAN = ['.G.G.', 'GgGgG', '.rRr.', 'rRrRr', '.rRr.'];
+const MITTENS = ['.k.....k.', '.k.....k.', 'www...www', 'RRR...RRR', 'RRRR.RRRR', 'RRR...RRR', '.R.....R.'];
+const BELL = ['.rRr.', '..r..', '..y..', '.yyy.', '.yYy.', 'yyyyy', '..Y..'];
+const GINGER = ['..k..', '.bbb.', '.bib.', 'bbbbb', '.bib.', '.bbb.', '.b.b.'];
+const STAR_SMALL = ['..k..', '..y..', '.yYy.', 'yyYyy', '.yyy.', '.y.y.'];
+type Hang = 'rowan' | 'mittens' | 'bell' | 'ginger' | 'star' | 'swag' | null;
+/** По порядку WINDOWS: чердак, потом ряды сверху вниз. Нижний ряд пустой — там сугробы. */
+const HANGS: Hang[] = ['swag', 'rowan', null, 'star', 'mittens', 'bell', 'ginger', 'swag', null, 'mittens', null, 'rowan', 'bell'];
+/** Цвет резных точек на кокошниках — чуть разный, чтобы окошки не были близнецами. */
+const TRIM_DOTS = ['#3c6fb0', '#c4473a', '#3f8a5a'];
+
+// резное «полотенце» под коньком
+const TOWEL = ['WWWWW', 'WrWrW', 'WWrWW', 'WrWrW', 'WWWWW', 'WWRWW', 'WRRRW', 'WWRWW', 'WWWWW', 'WrWrW', 'WWrWW', 'WWWWW', 'W.W.W', 'W...W'];
+const LANTERN = ['..k..', '.kkk.', 'kkkkk', 'kYYYk', 'kYiYk', 'kYYYk', 'koYok', 'kkkkk', '.kkk.'];
+const SHOVEL = ['.hhh.', '..h..', '..h..', '..h..', '..h..', '..h..', '..h..', '..h..', '..h..', '..h..', '..h..', '..h..', '.wwww', 'mmmmm', 'mMmMm', 'mmmmm', '.mmm.'];
+const CABIN = ['....s....', '...sss...', '..sssss..', '.sssssss.', 'sssssssss', '.ddddddd.', '.dooddd.d', '.dooddd.d', '.ddddddd.'];
 
 const disc = (ctx: Ctx, cx: number, cy: number, r: number, color: string) => {
   ctx.fillStyle = color;
@@ -100,6 +129,11 @@ export function drawHouseArt(): HouseArt {
     }
     px(hills.ctx, x, base, '#141c40', 1, 2);
   }
+  // избушка вдалеке, в окне горит свет
+  const cabin = { x: 226, y: 400 };
+  sprite(hills.ctx, cabin.x, cabin.y, CABIN, DECOR);
+  for (let k = 1; k < 4; k++) px(hills.ctx, cabin.x + 5, cabin.y - 2 - k * 2, '#5d6aa0');
+
   // снежная равнина
   for (let y = 428; y < ART_H; y++)
     for (let x = L; x < R; x++) px(hills.ctx, x, y, y < 430 ? '#8a9dd4' : (x * 7 + y * 13) % 97 === 0 ? '#e9f0ff' : '#9fb2e2');
@@ -149,6 +183,8 @@ export function drawHouseArt(): HouseArt {
       px(h, cx + 1, y, '#6d3f22', 3, 6);
       px(h, cx + 1, y + 1, '#c08a55', 3, 4);
       px(h, cx + 2, y + 2, '#8a5a32', 1, 2);
+      // снег налип на торцы через один
+      if ((y - body.y) % 12 === 1) px(h, cx + 1, y, '#eef3ff', 3, 1);
     }
   }
 
@@ -168,18 +204,38 @@ export function drawHouseArt(): HouseArt {
   }
 
   // наличники окошек
-  const trim = (r: Rect) => {
+  const trim = (r: Rect, i: number) => {
     px(h, r.x - 1, r.y - 1, '#e9dcc0', r.w + 2, r.h + 2);
     px(h, r.x, r.y, '#2a170c', r.w, r.h);
     // резной «кокошник» сверху
     for (let i = 0; i < 5; i++) px(h, r.x - 3 + i, r.y - 3 - i, '#e9dcc0', r.w + 6 - i * 2, 1);
-    for (let i = 0; i < r.w; i += 4) px(h, r.x + 1 + i, r.y - 3, '#3c6fb0');
+    for (let k = 0; k < r.w; k += 4) px(h, r.x + 1 + k, r.y - 3, TRIM_DOTS[i % TRIM_DOTS.length]);
     for (let x = r.x - 3; x < r.x + r.w + 3; x++) px(h, x, r.y - 8 + (Math.abs(x - r.x - r.w / 2) > r.w / 2 - 3 ? 2 : 0), '#eef3ff', 1, 2);
     // подоконник со снегом
     px(h, r.x - 3, r.y + r.h + 1, '#c9b894', r.w + 6, 2);
     for (let x = r.x - 3; x < r.x + r.w + 3; x++) px(h, x, r.y + r.h - 1 - (x % 4 === 0 ? 1 : 0), '#eef3ff', 1, 2 + (x % 4 === 0 ? 1 : 0));
   };
-  WINDOWS.forEach((w) => trim(w.rect));
+  WINDOWS.forEach((w, i) => trim(w.rect, i));
+
+  // под подоконниками: рябина, варежки, колокольчики, пряники, еловые ветки
+  WINDOWS.forEach(({ rect: r }, i) => {
+    const what = HANGS[i];
+    const top = r.y + r.h + 3;
+    const mid = r.x + Math.floor(r.w / 2);
+    if (what === 'rowan') sprite(h, r.x - 3, top, ROWAN, DECOR);
+    if (what === 'mittens') sprite(h, mid - 4, top, MITTENS, DECOR);
+    if (what === 'bell') sprite(h, mid - 2, top, BELL, DECOR);
+    if (what === 'ginger') sprite(h, mid - 2, top, GINGER, DECOR);
+    if (what === 'star') sprite(h, mid - 2, top, STAR_SMALL, DECOR);
+    if (what === 'swag') {
+      // провисающая еловая ветка с ягодками
+      for (let x = -2; x <= r.w + 2; x++) {
+        const y = top + Math.round(Math.sin((Math.PI * (x + 2)) / (r.w + 4)) * 3);
+        px(h, r.x + x, y - 1, (x * 3) % 5 === 0 ? '#1f5536' : '#2f7a4c', 1, 3);
+        if ((x + 2) % 7 === 3) px(h, r.x + x, y + 1, '#e5533f', 2, 2);
+      }
+    }
+  });
 
   // дверь: наличник, ступенька, венок
   const d = HOUSE.door;
@@ -194,11 +250,31 @@ export function drawHouseArt(): HouseArt {
   }
   px(h, wreath.x - 1, wreath.y + 4, '#e5533f', 3, 2);
 
+  // резное полотенце под коньком
+  sprite(h, apex.x - 2, apex.y + 7, TOWEL, DECOR);
+
+  // фонарь на кронштейне слева от двери
+  const lantern = { x: d.x - 7, y: d.y + 10 };
+  px(h, lantern.x + 2, lantern.y - 1, '#3b2213', d.x - 2 - lantern.x - 2, 1);
+  sprite(h, lantern.x, lantern.y, LANTERN, DECOR);
+  px(h, lantern.x + 1, lantern.y + 1, '#eef3ff', 3, 1);
+
+  // лопата у крыльца
+  sprite(h, d.x + d.w + 2, ground - 17, SHOVEL, DECOR);
+
   // сугробы вдоль стены
   for (let x = body.x - 6; x < body.x + body.w + 6; x++) {
     if (x > d.x - 6 && x < d.x + d.w + 6) continue;
     const hgt = 4 + Math.round(Math.sin(x * 0.21) * 2 + Math.sin(x * 0.07) * 2);
     for (let k = 0; k < hgt; k++) px(h, x, ground + 1 - k, k === hgt - 1 ? '#ffffff' : '#dfe7fb');
+  }
+
+  // следы от крыльца: кто-то уже выходил за дровами
+  for (let k = 0; k < 6; k++) {
+    const y = ground + 4 + k * 5;
+    const x = d.x + d.w / 2 - 2 - k * 2 + (k % 2 ? 4 : 0);
+    px(h, x, y, '#97a9da', 2, 3);
+    px(h, x, y + 1, '#8193c8', 2, 1);
   }
 
   // тёплый свет из окон на снегу
@@ -222,9 +298,13 @@ export function drawHouseArt(): HouseArt {
     if (y > 6 && y % 8 === 4) treeLights.push({ x: tree.x - w + 2 + Math.floor(rand() * (w * 2 - 3)), y: tree.base - tree.h + y });
   }
   px(h, tree.x - 2, tree.base, '#4f2e19', 4, 4);
-  // звезда на макушке
-  px(h, tree.x, tree.base - tree.h - 3, '#ffd257', 1, 5);
-  px(h, tree.x - 2, tree.base - tree.h - 1, '#ffd257', 5, 1);
+  // пятиконечная звезда на макушке
+  const STAR = ['   #   ', '  #o#  ', '###o###', ' ##### ', '  ###  ', ' ## ## ', '##   ##'];
+  STAR.forEach((row, sy) =>
+    [...row].forEach((ch, sx) => {
+      if (ch !== ' ') px(h, tree.x - 3 + sx, tree.base - tree.h + sy, ch === 'o' ? '#fff3b0' : '#ffd257');
+    }),
+  );
 
   // ---------- Передний план ----------
   const front = layer();
@@ -233,9 +313,32 @@ export function drawHouseArt(): HouseArt {
     for (let y = top; y < ART_H; y++) px(front.ctx, x, y, y === top ? '#ffffff' : y < top + 3 ? '#eef3ff' : (x + y) % 2 === 0 ? '#d4def7' : '#dfe7fb');
   }
 
+  // заборчик по краям, почти утонул в сугробе
+  const drift = (x: number) => 466 + Math.round(Math.sin(x * 0.06) * 6 + Math.sin(x * 0.17 + 2) * 3);
+  const fence = (from: number, to: number) => {
+    for (let x = from; x <= to; x++) {
+      const y = drift(x) - 5;
+      px(front.ctx, x, y, '#5c3a22');
+      px(front.ctx, x, y - 1, '#eef3ff');
+    }
+    for (let x = from; x <= to; x += 7) {
+      const top = drift(x) - 11;
+      px(front.ctx, x, top, '#6b4a30', 3, drift(x) - top);
+      px(front.ctx, x, top, '#8a6040', 1, drift(x) - top);
+      px(front.ctx, x, top - 2, '#ffffff', 3, 2);
+      px(front.ctx, x - 1, top - 1, '#eef3ff', 5, 1);
+    }
+  };
+  fence(L + 2, 26);
+  fence(214, R - 2);
+
   // ---------- Гирлянда по скатам крыши ----------
   const garland: Point[] = [];
   for (let x = eaveLeft.x + 3; x <= eaveRight.x - 3; x += 7) garland.push({ x, y: Math.round(roofY(x)) + 9 });
 
-  return { sky: sky.c, hills: hills.c, house: house.c, front: front.c, garland, stars, treeLights };
+  const warmLights = [
+    { x: lantern.x + 2.5, y: lantern.y + 5, r: 34 },
+    { x: cabin.x + 3, y: cabin.y + 7, r: 10, far: true },
+  ];
+  return { sky: sky.c, hills: hills.c, house: house.c, front: front.c, garland, stars, treeLights, warmLights };
 }

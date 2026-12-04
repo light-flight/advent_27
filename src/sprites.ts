@@ -77,23 +77,82 @@ export const ROCK = [
   'wwwwwwwwwwwwww',
 ];
 
+/** Большой снеговик из трёх комов — высокое препятствие, нужен долгий прыжок. */
 export const SNOWMAN = [
-  '....kkkk....',
-  '....kkkk....',
-  '...kkkkkk...',
-  '...wwwwww...',
-  '..wwkwwkww..',
-  '..wwwwwoooo.',
-  '..Wwwwwwww..',
-  '..rrrrrrrr..',
-  '..WwwrRwww..',
-  '.Wwwwrwwwww.',
-  '.Wwwwwkwwww.',
-  'WWwwwwwwwwww',
-  'WWwwwwkwwwww',
-  'WWwwwwwwwwww',
-  '.WWwwwwwwww.',
-  '..WWwwwwww..',
+  '.....kkkk.....',
+  '.....kkkk.....',
+  '.....kkkk.....',
+  '....kkkkkk....',
+  '.....wwww.....',
+  '....wkwwkw....',
+  '....wwwwwooo..',
+  '....Wwwwww....',
+  '....rrrrrr....',
+  '...WwwwrRww...',
+  '..Wwwwwrwwww..',
+  '..Wwwwwkwwww..',
+  '..WWwwwwwwww..',
+  '..WWwwwkwwww..',
+  '...WWwwwwww...',
+  '..WWwwwwwwww..',
+  '.WWwwwwwwwwww.',
+  'WWwwwwwkwwwwww',
+  'WWwwwwwwwwwwww',
+  'WWwwwwwkwwwwww',
+  'WWwwwwwwwwwwww',
+  '.WWwwwwwwwwww.',
+  '..WWwwwwwwww..',
+];
+
+/** Ворона над трассой, два кадра взмаха крыльями. Смотрит влево, навстречу снегирю. */
+export const CROW_UP = [
+  '......kk.....',
+  '.......kk....',
+  '..kk...kkk...',
+  '.okekkkkkkk..',
+  '..kkkkkkkkkkk',
+  '....kkkkk....',
+  '.............',
+  '.............',
+];
+export const CROW_DOWN = [
+  '.............',
+  '.............',
+  '..kk.........',
+  '.okekkkkkkk..',
+  '..kkkkkkkkkkk',
+  '....kkkkkk...',
+  '......kkk....',
+  '.......kk....',
+];
+
+/** Заяц-попрыгун, смотрит влево. */
+export const HARE = [
+  '....l.l....',
+  '....lwlw...',
+  '....lwlw...',
+  '...lllll...',
+  '..lklllll..',
+  '.rllllllll.',
+  '..lllllwwl.',
+  '...lwwwwwl.',
+  '...lwwwwwll',
+  '..llwwwwllw',
+  '..ll.ll.ll.',
+];
+
+/** Снежный ком, который катится навстречу. */
+export const SNOWBALL = [
+  '...wwww...',
+  '.wwwwwwWW.',
+  '.wwwwwwwW.',
+  'wwwwwwwwWW',
+  'wwwwwwwwwW',
+  'wwwwwwwwWW',
+  'wwwwwwwWWW',
+  '.wwwwwWWW.',
+  '.WWwwWWWW.',
+  '...WWWW...',
 ];
 
 export const FIR = [

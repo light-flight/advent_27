@@ -194,6 +194,7 @@ export class HouseScene {
   private puffs: Puff[] = [];
   private twinkles: { s: Sprite; phase: number; speed: number; base: number }[] = [];
   private bulbs: { s: Sprite; g: Sprite; i: number }[] = [];
+  private warm: { g: Sprite; phase: number }[] = [];
   private sack!: Sprite;
   private sackBadge = new Sprite();
   private view = { s: 1, ox: 0, oy: 0, w: 0, h: 0 };
@@ -314,6 +315,18 @@ export class HouseScene {
     house.addChild(this.sack);
     house.addChild(glows);
 
+    // тёплые огоньки (фонарь, избушка вдали) — тихо дышат, как живой огонь
+    for (const p of art.warmLights) {
+      const g = new Sprite(glow);
+      g.anchor.set(0.5);
+      g.blendMode = 'add';
+      g.tint = 0xffc070;
+      g.position.set(p.x, p.y);
+      g.width = g.height = p.r;
+      (p.far ? hills : glows).addChild(g);
+      this.warm.push({ g, phase: Math.random() * 6 });
+    }
+
     const midSnow = mkLayer(1.1);
     const front = mkLayer(1.6);
     front.addChild(artSprite(art.front));
@@ -420,6 +433,9 @@ export class HouseScene {
     }
 
     for (const t of this.twinkles) t.s.alpha = t.base + Math.sin(this.time * t.speed + t.phase) * 0.4;
+
+    for (const w of this.warm)
+      w.g.alpha = 0.7 + Math.sin(this.time * 3.1 + w.phase) * 0.08 + Math.sin(this.time * 7.3 + w.phase * 2) * 0.05;
 
     // гирлянда: волна огоньков
     for (const b of this.bulbs) {
