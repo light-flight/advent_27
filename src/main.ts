@@ -5,6 +5,7 @@ import { TextureSource } from 'pixi.js';
 import { CALENDAR, DOOR_DAY, humanDate, isReached, type DateKey } from './calendar';
 import { dayContent, DAYS } from './days';
 import { playSled } from './games/sled';
+import { haptic, hapticButtons } from './haptics';
 import { HouseScene } from './scene/HouseScene';
 import { Store } from './store';
 import { el, toast } from './ui/dom';
@@ -12,6 +13,7 @@ import { showLogin } from './ui/login';
 import { showBag, showBubble, showReward } from './ui/panels';
 
 TextureSource.defaultOptions.scaleMode = 'nearest';
+hapticButtons();
 
 /** Секретная ссылка для Гоши: ?preview — все окошки открыты, прогресс не сохраняется. */
 const preview = new URLSearchParams(location.search).has('preview');
@@ -51,11 +53,14 @@ async function main() {
 
   let busy = false;
   scene.onSackTap = () => {
-    if (!busy) showBag(store);
+    if (busy) return;
+    haptic();
+    showBag(store);
   };
 
   scene.onWindowTap = async (day) => {
     if (busy) return;
+    haptic();
     if (!isOpen(day)) {
       toast(day === DOOR_DAY ? `Дверь откроется ${humanDate(day)}` : `Это окошко откроется ${humanDate(day)}`);
       return;

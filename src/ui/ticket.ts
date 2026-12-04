@@ -1,6 +1,7 @@
 // Купон-билет с отрывным корешком. Оторвать корешок = использовать купон.
 import { CALENDAR, humanDate, type DateKey } from '../calendar';
 import type { Reward } from '../days';
+import { haptic } from '../haptics';
 import { el } from './dom';
 
 const TEAR_DISTANCE = 56;
@@ -67,6 +68,7 @@ function makeTearable(root: HTMLElement, stub: HTMLElement, onTear: () => void):
     stub.classList.remove('dragging');
     if (pull >= TEAR_DISTANCE) {
       root.classList.add('tearing');
+      haptic(40);
       flyAway(root, stub);
       setTimeout(onTear, 520);
       return;

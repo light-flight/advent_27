@@ -1,4 +1,5 @@
 // Мини-игра «Санки»: снегирь едет с горки, тап — прыжок через препятствия.
+import { haptic } from '../haptics';
 import { Application, Container, Graphics, Sprite, Texture, TilingSprite, type Ticker } from 'pixi.js';
 import { artDataUrl, artTexture, canvasTexture, pixelTexture, rng } from '../pixel';
 import { CROW_DOWN, CROW_UP, FIR, FLAG, HARE, HEART, HEART_EMPTY, PAL, ROCK, SLED, SNEGIR_SITTING, SNOWBALL, SNOWMAN, STUMP } from '../sprites';
@@ -409,6 +410,7 @@ class SledGame {
 
   private jump(): void {
     if (this.mode !== 'run') return;
+    haptic();
     this.buffer = 0.14;
     this.held = true;
   }
@@ -685,7 +687,7 @@ class SledGame {
     this.shake = 1;
     this.invuln = 1.3;
     this.renderHearts();
-    if (navigator.vibrate) navigator.vibrate(60);
+    haptic(60);
     if (this.lives <= 0) {
       this.mode = 'crash';
       this.showMessage('Ой! Снегирь кувыркнулся в сугроб. Попробуем ещё?', 'Ещё разок', () => {
