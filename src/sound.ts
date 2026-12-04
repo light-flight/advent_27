@@ -259,6 +259,35 @@ export const sfx = {
     noise({ dur: 0.5, vol: 0.008, at: 0.55, filter: 'highpass', f: 2500, attack: 0.2 });
   },
 
+  /**
+   * Пасхалка с ёлкой: перелив челесты вверх в такт огонькам (пентатоника — всё созвучно),
+   * под ним тянется тихий аккорд, а когда вспыхивает звезда — волшебный аккорд, колокольчики и шелест искр.
+   * spiral — сколько длится перелив, star — когда вспыхивает звезда (секунды).
+   */
+  treeMagic(spiral: number, star: number) {
+    const notes = [392, 440, 523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760, 2093];
+    notes.forEach((f, i) => {
+      const at = (i / (notes.length - 1)) * spiral;
+      for (const [echo, v] of [
+        [0, 1],
+        [0.14, 0.35],
+      ]) {
+        tone({ f, dur: 0.9, vol: 0.05 * v, type: 'sine', at: at + echo, attack: 0.003 });
+        tone({ f: f * 4, dur: 0.22, vol: 0.01 * v, type: 'sine', at: at + echo, attack: 0.002 });
+      }
+    });
+    // тихая подложка: до-мажор тянется, пока огоньки бегут вверх
+    for (const f of [262, 330, 392]) tone({ f, dur: star + 0.4, vol: 0.022, type: 'triangle', attack: 0.9 });
+    // звезда: Cmaj9 разливается, колокольчики на каждую вспышку
+    for (const f of [262, 523, 659, 784, 988, 1175]) tone({ f, dur: 2.6, vol: f < 300 ? 0.05 : 0.028, type: 'sine', at: star, attack: 0.02 });
+    [2093, 2637, 3136].forEach((f, i) => {
+      const at = star + i * 0.25;
+      tone({ f, dur: 1.2, vol: 0.03, type: 'sine', at, attack: 0.002 });
+      tone({ f: f * 2.76, dur: 0.4, vol: 0.008, type: 'sine', at, attack: 0.002 });
+    });
+    noise({ dur: 1.8, vol: 0.014, at: star, filter: 'bandpass', f: 7000, to: 11000, q: 2, attack: 0.15 });
+  },
+
   /** Проиграли — грустные три ноты вниз. */
   lose() {
     [N.G5, N.E5].forEach((f, i) => tone({ f, dur: 0.22, vol: 0.06, at: i * 0.26 }));

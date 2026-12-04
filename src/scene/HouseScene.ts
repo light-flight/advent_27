@@ -1,11 +1,12 @@
-import { Application, Container, Graphics, Rectangle, Sprite, Texture, type Ticker } from 'pixi.js';
+import { Application, Container, Graphics, Polygon, Rectangle, Sprite, Texture, type Ticker } from 'pixi.js';
 import { DOOR_DAY, dayNumber, type DateKey } from '../calendar';
 import { easeOutBack, tween } from '../anim';
 import { artTexture, canvasTexture, drawNumber, glowTexture, numberWidth, pixelTexture, subTexture } from '../pixel';
 import { BEAR_PAL_EXTRA, BEAR_PORTRAIT } from '../games/bearArt';
 import { PAL, SACK, SNEGIR } from '../sprites';
 import type { ResidentId } from '../days';
-import { drawHouseArt } from './houseArt';
+import { sfx } from '../sound';
+import { drawHouseArt, TREE, treeHalfWidth } from './houseArt';
 import { ART_H, ART_W, HOUSE, MARGIN, WINDOWS, type Rect } from './layout';
 
 export type WindowState = 'locked' | 'available' | 'open';
@@ -181,6 +182,34 @@ class WindowView {
 }
 
 type Flake = { s: Sprite; vy: number; vx: number; phase: number };
+
+/**
+ * Пасхалка: тап по ёлке — её по спирали снизу вверх обвивают золотые огоньки,
+ * потом вспыхивает звезда с расходящимися лучами. Тайминг совпадает с переливом в sfx.treeMagic.
+ */
+const MAGIC = {
+  bulbs: 56,
+  turns: 4.5,
+  /** За сколько секунд спираль доходит до макушки. */
+  spiral: 2.6,
+  /** Когда вспыхивает звезда. */
+  star: 2.75,
+  /** Когда огоньки начинают гаснуть и когда всё заканчивается. */
+  fade: 5.4,
+  end: 6.8,
+};
+type MagicBulb = { s: Sprite; g: Sprite; at: number; front: boolean; color: number; phase: number };
+type MagicSpark = { s: Sprite; vx: number; vy: number; life: number; max: number };
+type TreeMagic = {
+  t: number;
+  c: Container;
+  gc: Container;
+  bulbs: MagicBulb[];
+  star: Sprite;
+  rays: Graphics;
+  sparks: MagicSpark[];
+  burst: boolean;
+};
 type Puff = { s: Sprite; life: number; max: number; vx: number; vy: number };
 
 export class HouseScene {
@@ -198,6 +227,9 @@ export class HouseScene {
   private warm: { g: Sprite; phase: number }[] = [];
   private sack!: Sprite;
   private sackBadge = new Sprite();
+  private tree!: { layer: Container; glows: Container };
+  private glowTex!: Texture;
+  private magic?: TreeMagic;
   private view = { s: 1, ox: 0, oy: 0, w: 0, h: 0 };
   private cam = { x: 0, y: 0, tx: 0, ty: 0 };
   private time = 0;
@@ -219,12 +251,15 @@ export class HouseScene {
     root.appendChild(app.canvas);
     const scene = new HouseScene(app);
     scene.build();
+    // для отладки в dev-сборке: window.__scene
+    if (import.meta.env.DEV) (window as unknown as { __scene: unknown }).__scene = scene;
     return scene;
   }
 
   private build(): void {
     const art = drawHouseArt();
     const glow = glowTexture();
+    this.glowTex = glow;
     const px = pixelTexture();
 
     this.app.stage.addChild(this.bg, this.world);
@@ -293,6 +328,14 @@ export class HouseScene {
       (onTree ? treeGlows : glows).addChild(g);
       this.bulbs.push({ s, g, i });
     });
+
+    // тап по ёлке — пасхалка; область тапа — треугольник кроны, окошки рядом не задевает
+    const treeTop = TREE.base - TREE.h;
+    treeLayer.eventMode = 'static';
+    treeLayer.cursor = 'pointer';
+    treeLayer.hitArea = new Polygon([TREE.x, treeTop - 4, TREE.x + 18, TREE.base + 4, TREE.x - 24, TREE.base + 4]);
+    treeLayer.on('pointertap', () => this.lightTree());
+    this.tree = { layer: treeLayer, glows: treeGlows };
 
     // дым из трубы
     const smoke = new Container();
@@ -455,6 +498,131 @@ export class HouseScene {
     }
 
     for (const win of this.windows.values()) win.update(dt);
+    if (this.magic) this.updateMagic(dt);
+  }
+
+  /** Пасхалка: ёлка по спирали зажигается золотыми огоньками, в конце вспыхивает звезда. */
+  private lightTree(): void {
+    if (this.magic) return;
+    const c = new Container();
+    const gc = new Container();
+    this.tree.layer.addChild(c);
+    this.tree.glows.addChild(gc);
+    const top = TREE.base - TREE.h;
+    const bulbs: MagicBulb[] = [];
+    for (let i = 0; i < MAGIC.bulbs; i++) {
+      const k = i / (MAGIC.bulbs - 1);
+      // снизу (над стволом) вверх до звезды
+      const y = Math.round(TREE.h - 3 - k * (TREE.h - 12));
+      const a = k * MAGIC.turns * Math.PI * 2;
+      const front = Math.cos(a) > 0;
+      const x = Math.round(TREE.x + Math.sin(a) * (treeHalfWidth(y) - 1));
+      const color = i % 3 === 0 ? 0xfff3b0 : 0xffd257;
+      const s = new Sprite(pixelTexture());
+      s.position.set(x, top + y);
+      s.width = s.height = front ? 2 : 1;
+      s.visible = false;
+      const g = new Sprite(this.glowTex);
+      g.anchor.set(0.5);
+      g.blendMode = 'add';
+      g.tint = 0xffc24d;
+      g.position.set(x + 1, top + y + 1);
+      g.visible = false;
+      // огоньки на задней стороне спирали — за кроной: тусклые и раньше по слою
+      if (front) c.addChild(s);
+      else c.addChildAt(s, 0);
+      gc.addChild(g);
+      bulbs.push({ s, g, at: k * MAGIC.spiral, front, color, phase: Math.random() * 6 });
+    }
+    const star = new Sprite(this.glowTex);
+    star.anchor.set(0.5);
+    star.blendMode = 'add';
+    star.tint = 0xfff0b0;
+    star.position.set(TREE.x + 0.5, top + 3);
+    star.visible = false;
+    gc.addChild(star);
+    const rays = new Graphics();
+    c.addChild(rays);
+    this.magic = { t: 0, c, gc, bulbs, star, rays, sparks: [], burst: false };
+    sfx.treeMagic(MAGIC.spiral, MAGIC.star);
+  }
+
+  private updateMagic(dt: number): void {
+    const m = this.magic!;
+    m.t += dt;
+    const t = m.t;
+    const fade = t < MAGIC.fade ? 1 : Math.max(0, 1 - (t - MAGIC.fade) / (MAGIC.end - MAGIC.fade));
+
+    for (const b of m.bulbs) {
+      if (t < b.at) continue;
+      b.s.visible = b.g.visible = true;
+      // только зажёгся — вспышка белым, потом ровный золотой; после звезды все мерцают
+      const pop = Math.max(0, 1 - (t - b.at) / 0.35);
+      const shimmer = t > MAGIC.star ? 0.7 + 0.3 * Math.sin(t * 9 + b.phase) : 1;
+      b.s.tint = pop > 0.5 ? 0xffffff : b.color;
+      b.s.alpha = (b.front ? 1 : 0.5) * shimmer * fade;
+      b.g.alpha = ((b.front ? 0.6 : 0.25) + pop * 0.9) * shimmer * fade;
+      b.g.width = b.g.height = (b.front ? 14 : 8) * (1 + pop);
+    }
+
+    const top = TREE.base - TREE.h;
+    const cx = TREE.x;
+    const cy = top + 3;
+    m.rays.clear();
+    if (t >= MAGIC.star) {
+      const k = t - MAGIC.star;
+      if (!m.burst) {
+        m.burst = true;
+        // золотые искры разлетаются от звезды и медленно оседают
+        for (let i = 0; i < 22; i++) {
+          const s = new Sprite(pixelTexture());
+          s.tint = i % 2 ? 0xffd257 : 0xffffff;
+          s.position.set(cx, cy);
+          m.c.addChild(s);
+          const a = Math.random() * Math.PI * 2;
+          const v = 14 + Math.random() * 24;
+          m.sparks.push({ s, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 8, life: 0, max: 1.2 + Math.random() * 1 });
+        }
+      }
+      // звезда трижды вспыхивает
+      const flash = k < 1.5 ? (0.5 + 0.5 * Math.cos(k * Math.PI * 2 * 2)) * (1 - k / 1.5) : 0;
+      m.star.visible = true;
+      m.star.alpha = (0.45 + flash) * fade;
+      m.star.width = m.star.height = 26 + flash * 34;
+      // лучи: три волны пиксельных черточек убегают от звезды
+      for (const wave of [0, 0.5, 1]) {
+        const kk = k - wave;
+        if (kk < 0 || kk > 0.9) continue;
+        const reach = 5 + kk * 30;
+        for (let d = 0; d < 8; d++) {
+          const ang = (d * Math.PI) / 4;
+          const len = d % 2 ? reach * 0.6 : reach;
+          for (let r = len * 0.5; r <= len; r += 1) m.rays.rect(Math.round(cx + Math.sin(ang) * r), Math.round(cy - Math.cos(ang) * r), 1, 1);
+        }
+        m.rays.fill({ color: 0xfff3b0, alpha: 1 - kk / 0.9 });
+      }
+    }
+
+    for (let i = m.sparks.length - 1; i >= 0; i--) {
+      const p = m.sparks[i];
+      p.life += dt;
+      p.vy += 22 * dt;
+      p.vx *= 1 - dt * 1.5;
+      p.s.x += p.vx * dt;
+      p.s.y += p.vy * dt;
+      const left = 1 - p.life / p.max;
+      p.s.alpha = left < 0.4 ? (Math.random() < 0.5 ? left * 2.5 : 0) : 1;
+      if (p.life >= p.max) {
+        p.s.destroy();
+        m.sparks.splice(i, 1);
+      }
+    }
+
+    if (t >= MAGIC.end) {
+      m.c.destroy({ children: true });
+      m.gc.destroy({ children: true });
+      this.magic = undefined;
+    }
   }
 
   setWindow(day: DateKey, state: WindowState, resident?: ResidentId): void {

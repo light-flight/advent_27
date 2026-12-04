@@ -22,6 +22,15 @@ export type HouseArt = {
   warmLights: (Point & { r: number; far?: boolean })[];
 };
 
+/** Ёлка слева от дома: центр ствола, низ кроны, высота (в арт-пикселях). */
+export const TREE = { x: 26, base: 446, h: 78 };
+
+/** Полуширина кроны на строке y от макушки (0) вниз: ярусы — сверху уже, к низу шире. */
+export function treeHalfWidth(y: number): number {
+  const tier = y % 16;
+  return Math.floor(3 + (y / TREE.h) * 18 - (16 - tier) * 0.35);
+}
+
 const layer = () => {
   const c = document.createElement('canvas');
   c.width = ART_W + MARGIN * 2;
@@ -286,14 +295,14 @@ export function drawHouseArt(): HouseArt {
   }
   h.globalAlpha = 1;
 
-  // ёлка слева от дома — на своём слое: она ближе дома и при наклоне телефона сдвигается сильнее
+  // ёлка слева от дома, чуть заходит на угол — на своём слое: она ближе дома и при наклоне телефона сдвигается сильнее
   const treeLayer = layer();
   const tc = treeLayer.ctx;
   const treeLights: Point[] = [];
-  const tree = { x: 14, base: 446, h: 78 };
+  const tree = TREE;
   for (let y = 0; y < tree.h; y++) {
     const tier = y % 16;
-    const w = Math.floor(3 + (y / tree.h) * 18 - (16 - tier) * 0.35);
+    const w = treeHalfWidth(y);
     for (let dx = -w; dx <= w; dx++) {
       const snow = tier < 2 && Math.abs(dx) < w - 1;
       px(tc, tree.x + dx, tree.base - tree.h + y, snow ? '#eef3ff' : (dx * 5 + y * 3 + (dx * y) % 4) % 9 === 0 ? '#1f5536' : tier > 12 && Math.abs(dx) > w - 3 ? '#1f5536' : '#2f7a4c');

@@ -184,7 +184,7 @@ class SledGame {
     const bird = el('img', 'progress-bird') as HTMLImageElement;
     bird.src = artDataUrl(SNEGIR_SITTING, PAL, 3);
     const flagImg = el('img', 'progress-flag') as HTMLImageElement;
-    flagImg.src = artDataUrl(FLAG.slice(0, 7), PAL, 3);
+    flagImg.src = artDataUrl(FLAG.slice(0, 8), PAL, 3);
     const progress = el('div', 'progress', [fill, bird, flagImg]);
     const close = el('button', 'game-close', ['✕']);
     close.addEventListener('click', () => this.finish(false));

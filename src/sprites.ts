@@ -23,6 +23,11 @@ export const PAL: Palette = {
   n: '#2f7a4c', // хвоя
   N: '#1f5536', // тёмная хвоя
   p: '#8b8fa3', // древко
+  // заяц тёплый, а снег холодный — так он не сливается со склоном
+  a: '#b9a48e', // мех зайца
+  A: '#8c7764', // тень меха
+  c: '#f6eddc', // светлое брюшко
+  u: '#7387c2', // глубокая тень снежного кома
 };
 
 /** Снегирь, смотрит вправо. 16×14 */
@@ -126,33 +131,33 @@ export const CROW_DOWN = [
   '.......kk....',
 ];
 
-/** Заяц-попрыгун, смотрит влево. */
+/** Заяц-попрыгун, смотрит влево. Шубка тёплая серо-бурая, кончики ушей чёрные. */
 export const HARE = [
-  '....l.l....',
-  '....lwlw...',
-  '....lwlw...',
-  '...lllll...',
-  '..lklllll..',
-  '.rllllllll.',
-  '..lllllwwl.',
-  '...lwwwwwl.',
-  '...lwwwwwll',
-  '..llwwwwllw',
-  '..ll.ll.ll.',
+  '....k.k....',
+  '....acac...',
+  '....acac...',
+  '...aaaaa...',
+  '..akaaaaa..',
+  '.raaaaaaaA.',
+  '..aaaaaccA.',
+  '...acccccA.',
+  '...acccccAA',
+  '..aAccccAAc',
+  '..AA.AA.AA.',
 ];
 
-/** Снежный ком, который катится навстречу. */
+/** Снежный ком, который катится навстречу. Ярко-белый с глубокой тенью — видно объём на снегу. */
 export const SNOWBALL = [
-  '...wwww...',
-  '.wwwwwwWW.',
-  '.wwwwwwwW.',
-  'wwwwwwwwWW',
-  'wwwwwwwwwW',
-  'wwwwwwwwWW',
-  'wwwwwwwWWW',
-  '.wwwwwWWW.',
-  '.WWwwWWWW.',
   '...WWWW...',
+  '.WeewwwWW.',
+  '.weewwwWW.',
+  'Wwwwwwwwuu',
+  'wwwwwwwWWu',
+  'wwwwwwWWWu',
+  'WwwwwwWWuu',
+  '.WWwwWWWu.',
+  '.WWWWWWuu.',
+  '...uuuu...',
 ];
 
 export const FIR = [
@@ -192,14 +197,15 @@ export const HEART_EMPTY = [
   '...d...',
 ];
 
-/** Финишный флажок. */
+/** Финишный флажок: клетчатый, как на гонках. */
 export const FLAG = [
-  'pGGGGGGGG',
-  'prrrrrrrG',
-  'prwrrrwrG',
-  'prrrrrrrG',
-  'prrwrrrr.',
-  'pGGGGG...',
+  'G........',
+  'pkkeekkee',
+  'pkkeekkee',
+  'peekkeekk',
+  'peekkeekk',
+  'pkkeekkee',
+  'pkkeekkee',
   'p........',
   'p........',
   'p........',

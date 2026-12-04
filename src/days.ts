@@ -57,7 +57,7 @@ export const DAYS: Day[] = [
     doneLine: 'Хр-р… А? Это ты! Я так сладко выспался, спасибо, что охраняла. Ой… кажется, опять жужжит. Посидишь со мной ещё ночку?',
     action: 'Посижу с тобой',
     replay: { action: 'Ещё ночку' },
-    check: { type: 'game', game: 'mosquito', params: { duration: 45, lives: 5 } },
+    check: { type: 'game', game: 'mosquito', params: { duration: 45, lives: 3 } },
     reward: { kind: 'coupon', title: 'Массаж 30 минут', note: 'Полчаса массажа от Гоши — в любой вечер, когда скажешь.' },
   },
 ];

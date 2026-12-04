@@ -38,20 +38,28 @@ export function toast(text: string): void {
   toastTimer = window.setTimeout(() => node!.classList.remove('show'), 2600);
 }
 
-/** Печать текста по буквам. Тап по тексту — показать сразу. */
+/**
+ * Печать текста по буквам. Тап по тексту — показать сразу.
+ * Весь текст выложен с самого начала, ненапечатанная часть просто невидима:
+ * карточка сразу нужной высоты, строки не съезжают и слова не перепрыгивают на новую строку.
+ */
 export function typewriter(node: HTMLElement, text: string, speed = 28): void {
   let i = 0;
-  node.textContent = '';
+  const shown = document.createElement('span');
+  const rest = el('span', 'typewriter-rest', [text]);
+  node.replaceChildren(shown, rest);
   const timer = setInterval(() => {
     i += 1;
-    node.textContent = text.slice(0, i);
+    shown.textContent = text.slice(0, i);
+    rest.textContent = text.slice(i);
     if (i >= text.length) clearInterval(timer);
   }, speed);
   node.addEventListener(
     'click',
     () => {
       clearInterval(timer);
-      node.textContent = text;
+      shown.textContent = text;
+      rest.textContent = '';
     },
     { once: true },
   );

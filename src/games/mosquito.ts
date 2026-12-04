@@ -283,7 +283,7 @@ class MosquitoGame {
     this.layout();
     this.reset();
     this.showMessage(
-      'Медвежонок засыпает до весны, а вокруг — комары! Тапай по ним, пока не укусили. Пять укусов — и он проснётся. Продержись до утра!',
+      `Медвежонок засыпает до весны, а вокруг — комары! Тапай по ним, пока не укусили. ${bitesText(this.params.lives)} — и он проснётся. Продержись до утра!`,
       'Спокойной ночи!',
       () => {
         this.mode = 'run';
@@ -873,6 +873,12 @@ function bugCenter(b: Bug): { x: number; y: number } {
 /** Точка цели в координатах её части: одеяло стоит нижним краем (якорь снизу), высота текстуры — 36. */
 function partLocal(t: Target): { x: number; y: number } {
   return t.part === 'quilt' ? { x: t.x, y: t.y - 36 } : { x: t.x, y: t.y };
+}
+
+/** «Три укуса», «Пять укусов» — сколько медвежонок стерпит. */
+function bitesText(n: number): string {
+  const words = ['Один укус', 'Два укуса', 'Три укуса', 'Четыре укуса', 'Пять укусов', 'Шесть укусов', 'Семь укусов'];
+  return words[n - 1] ?? `${n} укусов`;
 }
 
 function pickOne<T>(list: T[]): T {
