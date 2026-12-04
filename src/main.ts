@@ -1,4 +1,5 @@
-import '@fontsource/tiny5/400.css';
+import '@fontsource/ruslan-display/400.css';
+import '@fontsource/kurale/400.css';
 import './style.css';
 import { TextureSource } from 'pixi.js';
 import { CALENDAR, DOOR_DAY, humanDate, isReached, type DateKey } from './calendar';

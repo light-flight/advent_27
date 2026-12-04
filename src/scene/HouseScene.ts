@@ -12,6 +12,9 @@ export type WindowState = 'locked' | 'available' | 'open';
 const RESIDENT_ART: Record<ResidentId, string[]> = { snegir: SNEGIR };
 
 const SKY_TOP = 0x050820;
+/** Сколько арт-пикселей снега снизу обрезаем, чтобы дом стоял ниже, а над ним было больше неба. */
+const CROP_BOTTOM = 36;
+const SACK_SCALE = 1.4;
 const SNOW = 0xc9d6f6;
 
 /** Ставни с номером дня, разрезанные на две створки. */
@@ -300,7 +303,8 @@ export class HouseScene {
     // мешок Деда Мороза
     this.sack = new Sprite(artTexture(SACK, PAL));
     this.sack.anchor.set(0.5, 1);
-    this.sack.position.set(HOUSE.sack.x + 9, HOUSE.sack.y + 17);
+    this.sack.position.set(HOUSE.sack.x + 12, HOUSE.sack.y + 17);
+    this.sack.scale.set(SACK_SCALE);
     this.sack.eventMode = 'static';
     this.sack.cursor = 'pointer';
     this.sack.hitArea = new Rectangle(-14, -24, 28, 28);
@@ -348,7 +352,8 @@ export class HouseScene {
     const sh = this.app.screen.height;
     const s = Math.min(Math.max(sw / ART_W, sh / ART_H), sw / 216, sh / 425);
     const ox = sw / 2 - (ART_W / 2) * s;
-    const oy = Math.min(sh - ART_H * s, Math.max(0, (sh - ART_H * s) / 2));
+    // низ арта прижимаем к низу экрана (минус обрезанный снег), сверху добираем небом
+    const oy = sh - (ART_H - CROP_BOTTOM) * s;
     this.view = { s, ox, oy, w: sw, h: sh };
     this.world.scale.set(s);
     this.world.position.set(Math.round(ox), Math.round(oy));
@@ -460,7 +465,7 @@ export class HouseScene {
       const sk = this.sack;
       tween(this.app.ticker, 700, (t) => {
         const k = Math.sin(t * Math.PI * 3) * (1 - t);
-        sk.scale.set(1 - k * 0.15, 1 + k * 0.25);
+        sk.scale.set(SACK_SCALE * (1 - k * 0.15), SACK_SCALE * (1 + k * 0.25));
       });
     }
   }

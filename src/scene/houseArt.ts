@@ -229,7 +229,7 @@ export function drawHouseArt(): HouseArt {
   // ---------- Передний план ----------
   const front = layer();
   for (let x = L; x < R; x++) {
-    const top = 500 + Math.round(Math.sin(x * 0.06) * 6 + Math.sin(x * 0.17 + 2) * 3);
+    const top = 466 + Math.round(Math.sin(x * 0.06) * 6 + Math.sin(x * 0.17 + 2) * 3);
     for (let y = top; y < ART_H; y++) px(front.ctx, x, y, y === top ? '#ffffff' : y < top + 3 ? '#eef3ff' : (x + y) % 2 === 0 ? '#d4def7' : '#dfe7fb');
   }
 
