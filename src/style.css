@@ -195,11 +195,8 @@ button {
   color: var(--red);
 }
 
-.reward-sack {
-  display: block;
-  width: 72px;
-  margin: 14px auto;
-  image-rendering: pixelated;
+.reward > .btn {
+  margin-top: 22px;
 }
 
 /* ---------- Купон-билет с отрывным корешком ---------- */
@@ -850,6 +847,37 @@ button {
   100% {
     opacity: 0;
     transform: translate(-50%, -190%) scale(1);
+  }
+}
+
+/* Утро наступило, но комаров ещё надо добить */
+.game-banner {
+  position: absolute;
+  top: calc(86px + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  font-family: var(--font-head);
+  font-size: 18px;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--gold);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 4px 0 2px rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.game-banner.show {
+  opacity: 1;
+  animation: banner-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes banner-pulse {
+  50% {
+    transform: translateX(-50%) scale(1.06);
   }
 }
 

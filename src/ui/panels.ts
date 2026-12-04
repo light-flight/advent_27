@@ -37,9 +37,7 @@ export function showBubble(day: Day, text: string, actions: Action[]): () => Pro
 export function showReward(day: Day): Promise<void> {
   return new Promise((resolve) => {
     const btn = el('button', 'btn', ['Положить в мешок']);
-    const sack = el('img', 'reward-sack');
-    sack.src = artDataUrl(SACK, PAL, 4);
-    const box = el('div', 'reward', [el('h2', 'reward-title', ['Награда!']), ticket(day.reward, day.date), sack, btn]);
+    const box = el('div', 'reward', [el('h2', 'reward-title', ['Награда!']), ticket(day.reward, day.date), btn]);
     const { close } = overlay('reward-overlay', box);
     sfx.bell();
     btn.addEventListener('click', async () => {

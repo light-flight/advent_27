@@ -84,6 +84,18 @@ type Bug = {
   orbited: boolean;
   /** Влетел в форточку: проявляется постепенно. */
   fade: number;
+  /** Шустрый: летает в разы быстрее и мечется в разные стороны. */
+  fast: boolean;
+  /** Ритм полёта: обычный ход, рывок или зависание — и сколько ещё так лететь. */
+  pace: 'cruise' | 'dash' | 'hover';
+  paceLeft: number;
+  /** Скорость то нарастает, то спадает с такой частотой. */
+  pulse: number;
+  /** Куда сейчас метнулся — поворот от курса на цель, и сколько ещё так лететь. */
+  jink: number;
+  jinkLeft: number;
+  /** Уже залетел в комнату — дальше не даём ему улетать за края. */
+  inside: boolean;
 };
 type Fx = { s: Sprite | Graphics; life: number; max: number; vx: number; vy: number; grow?: number; base?: number };
 
@@ -111,6 +123,7 @@ class MosquitoGame {
   private hud: { hearts: HTMLElement; fill: HTMLElement; moon: HTMLElement; count: HTMLElement };
   private msg: HTMLElement;
   private say: HTMLElement;
+  private banner: HTMLElement;
 
   private world = new Container();
   private room = new Sprite();
@@ -154,6 +167,8 @@ class MosquitoGame {
   private mode: 'intro' | 'run' | 'lose' | 'morning' | 'done' = 'intro';
   private time = 0;
   private night = 0;
+  /** Ночь кончилась: новые комары не прилетают, ждём, пока прихлопнут оставшихся. */
+  private dawnBreak = false;
   private lives = 0;
   private bites = 0;
   private kills = 0;
@@ -196,10 +211,12 @@ class MosquitoGame {
     this.hud = { hearts: heartsEl, fill, moon, count };
     this.msg = el('div', 'game-msg');
     this.say = el('div', 'bear-say');
+    this.banner = el('div', 'game-banner');
     this.root = el('div', 'game game-mosquito', [
       el('div', 'game-hud', [heartsEl, progress, close]),
       el('div', 'swat-count', [bugIcon, count]),
       this.say,
+      this.banner,
       this.msg,
     ]);
     document.body.appendChild(this.root);
@@ -387,6 +404,8 @@ class MosquitoGame {
     this.bites = 0;
     this.kills = 0;
     this.night = 0;
+    this.dawnBreak = false;
+    this.banner.classList.remove('show');
     this.spawnIn = 1.2;
     this.react = 0;
     this.dawnK = 0;
@@ -425,6 +444,8 @@ class MosquitoGame {
     s.anchor.set(0.5 / 13, 3.5 / 8);
     this.bugLayer.addChild(s);
     const drink = 1.05 - 0.35 * p;
+    // шустрых к утру всё больше
+    const fast = Math.random() < 0.12 + 0.3 * p;
     this.bugs.push({
       s,
       x,
@@ -433,13 +454,20 @@ class MosquitoGame {
       vy: 0,
       state: 'fly',
       target,
-      speed: 17 + 15 * p + Math.random() * 6,
+      speed: fast ? 46 + Math.random() * 16 : 15 + 14 * p + Math.random() * 9,
       phase: Math.random() * 10,
       timer: drink,
       drink,
       orbit: 0,
       orbited: Math.random() > 0.3 + 0.2 * p,
       fade,
+      fast,
+      pace: 'cruise',
+      paceLeft: 0.5 + Math.random() * 1.5,
+      pulse: 1.5 + Math.random() * 2,
+      jink: 0,
+      jinkLeft: Math.random(),
+      inside: false,
     });
   }
 
@@ -468,8 +496,18 @@ class MosquitoGame {
           b.orbited = true;
           b.orbit = 0.9 + Math.random() * 0.6;
         }
-        const nx = dx / dist;
-        const ny = dy / dist;
+        this.updatePace(b, dt);
+        // мечется: время от времени резко сворачивает с курса, шустрые — круто, хоть назад
+        b.jinkLeft -= dt;
+        if (b.jinkLeft <= 0) {
+          const spread = b.fast ? 2.6 : 1.1;
+          b.jink = (Math.random() * 2 - 1) * spread;
+          b.jinkLeft = b.fast ? 0.25 + Math.random() * 0.4 : 0.4 + Math.random() * 0.8;
+        }
+        // у самой цели перестаёт метаться, иначе никогда не сядет
+        const turn = b.jink * Math.max(0, Math.min(1, (dist - 14) / 40));
+        const nx = (dx / dist) * Math.cos(turn) - (dy / dist) * Math.sin(turn);
+        const ny = (dx / dist) * Math.sin(turn) + (dy / dist) * Math.cos(turn);
         let ux: number;
         let uy: number;
         if (b.orbit > 0) {
@@ -482,9 +520,18 @@ class MosquitoGame {
           ux = nx - ny * wob;
           uy = ny + nx * wob + Math.sin(this.time * 11 + b.phase) * 0.25;
         }
-        const k = Math.min(1, dt * 4);
-        b.vx += (ux * b.speed - b.vx) * k;
-        b.vy += (uy * b.speed - b.vy) * k;
+        // залетевший в комнату за края не вылетает: у стенки разворачивается
+        if (!b.inside && b.x > 4 && b.x < this.gw - 4 && b.y > 30) b.inside = true;
+        if (b.inside) {
+          if (b.x < 4) ux = Math.abs(ux);
+          if (b.x > this.gw - 4) ux = -Math.abs(ux);
+          if (b.y < 30) uy = Math.abs(uy);
+          if (b.y > this.gh - 6) uy = -Math.abs(uy);
+        }
+        const speed = b.speed * this.paceMul(b);
+        const k = Math.min(1, dt * (b.fast ? 7 : 4));
+        b.vx += (ux * speed - b.vx) * k;
+        b.vy += (uy * speed - b.vy) * k;
         b.x += b.vx * dt;
         b.y += b.vy * dt;
         if (Math.abs(b.vx) > 2) b.s.scale.x = b.vx > 0 ? -1 : 1;
@@ -515,6 +562,30 @@ class MosquitoGame {
     }
     const buzzing = this.bugs.filter((b) => b.state === 'fly').length;
     this.whine.set(this.mode === 'run' || this.mode === 'intro' ? buzzing : 0);
+  }
+
+  /** Ритм полёта: летит, вдруг делает рывок, потом на миг зависает — и снова. */
+  private updatePace(b: Bug, dt: number): void {
+    b.paceLeft -= dt;
+    if (b.paceLeft > 0) return;
+    if (b.pace === 'cruise') {
+      b.pace = 'dash';
+      b.paceLeft = 0.2 + Math.random() * 0.3;
+    } else if (b.pace === 'dash' && Math.random() < 0.6) {
+      b.pace = 'hover';
+      b.paceLeft = 0.15 + Math.random() * 0.35;
+    } else {
+      b.pace = 'cruise';
+      b.paceLeft = (b.fast ? 0.4 : 0.7) + Math.random() * 1.6;
+    }
+  }
+
+  /** Множитель скорости: плавно дышит, в рывке — резко быстрее, в зависании — почти стоит. */
+  private paceMul(b: Bug): number {
+    const wave = 1 + 0.4 * Math.sin(this.time * b.pulse + b.phase);
+    if (b.pace === 'dash') return wave * (b.fast ? 1.7 : 2.4);
+    if (b.pace === 'hover') return 0.15;
+    return wave;
   }
 
   private shoo(b: Bug, fast = false): void {
@@ -652,16 +723,29 @@ class MosquitoGame {
     this.time += dt;
 
     if (this.mode === 'run') {
-      this.night += dt;
-      const p = Math.min(this.night / this.params.duration, 1);
-      this.spawnIn -= dt;
+      this.night = Math.min(this.night + dt, this.params.duration);
+      const p = this.night / this.params.duration;
       const alive = this.bugs.filter((b) => b.state !== 'leave').length;
-      if (this.spawnIn <= 0 && alive < 2 + Math.floor(5 * p)) {
-        this.spawn(p);
-        if (p > 0.35 && Math.random() < 0.35 * p) this.spawn(p);
-        this.spawnIn = (1.8 - 1.15 * p) * (0.75 + Math.random() * 0.5);
+      if (!this.dawnBreak) {
+        this.spawnIn -= dt;
+        // к утру комаров всё больше: прилетают чаще, по двое-трое, и одновременно их больше
+        if (this.spawnIn <= 0 && alive < 3 + Math.floor(8 * p)) {
+          this.spawn(p);
+          if (p > 0.25 && Math.random() < 0.25 + 0.4 * p) this.spawn(p);
+          if (p > 0.7 && Math.random() < 0.25) this.spawn(p);
+          this.spawnIn = (1.5 - 1.05 * p) * (0.7 + Math.random() * 0.6);
+        }
+        if (this.night >= this.params.duration) {
+          // рассвело: новые не летят, но оставшихся надо добить
+          this.dawnBreak = true;
+          sfx.chime();
+        }
       }
-      if (this.night >= this.params.duration) this.morning();
+      if (this.dawnBreak) {
+        this.banner.textContent = `Утро! Добей комаров: ${alive}`;
+        this.banner.classList.toggle('show', alive > 0);
+        if (alive === 0) this.morning();
+      }
       // бормочет во сне просто так
       this.nextTalk -= dt;
       if (this.nextTalk <= 0 && this.react <= 0 && this.sayTimer <= 0) {
@@ -755,7 +839,8 @@ class MosquitoGame {
     pixelLine(this.hands, hours % 1, 6, 0xa8352e);
     this.hands.rect(0, 0, 1, 1).fill(0x1a1626);
     // ночь → утро: комната светлеет, в окне розовеет
-    if (this.mode === 'morning' || (this.mode === 'done' && this.lives > 0)) this.dawnK = Math.min(1, this.dawnK + dt / 2);
+    const dawnTo = this.mode === 'morning' || (this.mode === 'done' && this.lives > 0) ? 1 : this.dawnBreak && this.mode === 'run' ? 0.45 : 0;
+    this.dawnK += Math.max(-dt, Math.min(dt / 2, dawnTo - this.dawnK));
     this.dawn.alpha = this.dawnK * 0.85;
     this.dim.alpha = 0.22 * (1 - this.dawnK);
   }
@@ -780,6 +865,7 @@ class MosquitoGame {
 
   private morning(): void {
     this.mode = 'morning';
+    this.banner.classList.remove('show');
     for (const b of this.bugs) this.shoo(b, true);
     this.whine.set(0);
     this.say.classList.remove('show');
@@ -797,6 +883,7 @@ class MosquitoGame {
 
   private lose(): void {
     this.mode = 'lose';
+    this.banner.classList.remove('show');
     for (const b of this.bugs) if (b.state !== 'leave') this.shoo(b, true);
     this.whine.set(0);
     this.shake = 1;
