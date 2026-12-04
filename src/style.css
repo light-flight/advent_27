@@ -772,6 +772,123 @@ button {
   line-height: 1.35;
 }
 
+/* ---------- Игра «Комары» ---------- */
+.progress-moon {
+  top: -12px;
+  width: 26px;
+}
+
+.progress-sun {
+  top: -16px;
+  width: 30px;
+}
+
+.swat-count {
+  position: absolute;
+  top: calc(50px + var(--safe-top));
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-head);
+  font-size: 20px;
+  color: var(--snow);
+  text-shadow: 0 2px 0 var(--ink);
+  pointer-events: none;
+}
+
+.swat-count img {
+  width: 30px;
+  image-rendering: pixelated;
+}
+
+/* Словечко над прихлопнутым комаром */
+.swat-pop {
+  position: absolute;
+  z-index: 2;
+  transform: translate(-50%, -100%);
+  font-family: var(--font-head);
+  font-size: 22px;
+  color: var(--gold);
+  white-space: nowrap;
+  text-shadow:
+    2px 0 0 var(--ink),
+    -2px 0 0 var(--ink),
+    0 2px 0 var(--ink),
+    0 -2px 0 var(--ink);
+  pointer-events: none;
+  animation: swat-pop 0.95s ease-out forwards;
+}
+
+.swat-pop.pop-combo {
+  font-size: 26px;
+  color: #7ee0ff;
+}
+
+.swat-pop.pop-ouch {
+  font-size: 18px;
+  color: #ff8a8a;
+}
+
+@keyframes swat-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -60%) scale(0.5);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%, -100%) scale(1.15);
+  }
+  30% {
+    transform: translate(-50%, -100%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -190%) scale(1);
+  }
+}
+
+/* Медвежонок бормочет во сне */
+.bear-say {
+  position: absolute;
+  z-index: 1;
+  max-width: 200px;
+  padding: 8px 12px;
+  font-size: 16px;
+  line-height: 1.25;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 4px 0 2px rgba(0, 0, 0, 0.3);
+  transform: translate(-20%, calc(-100% - 14px)) scale(0.6);
+  transform-origin: 20% 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.bear-say::after {
+  content: '';
+  position: absolute;
+  left: 18%;
+  bottom: -8px;
+  width: 8px;
+  height: 8px;
+  background: var(--paper);
+  box-shadow:
+    2px 0 0 var(--ink),
+    -2px 0 0 var(--ink),
+    0 2px 0 var(--ink);
+}
+
+.bear-say.show {
+  opacity: 1;
+  transform: translate(-20%, calc(-100% - 14px)) scale(1);
+}
+
 body:has(.game) .preview-badge {
   display: none;
 }

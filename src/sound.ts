@@ -234,6 +234,31 @@ export const sfx = {
     tone({ f: N.C5, dur: 0.7, vol: 0.1, at: 0.44, type: 'triangle' });
   },
 
+  /** Прихлопнули комара — сочный «шлёп» ладошкой. */
+  slap() {
+    noise({ dur: 0.05, vol: 0.4, filter: 'bandpass', f: 1800, q: 0.7, attack: 0.001 });
+    noise({ dur: 0.09, vol: 0.25, filter: 'lowpass', f: 900, attack: 0.001 });
+    tone({ f: 220, to: 90, dur: 0.08, vol: 0.2, type: 'triangle', attack: 0.001 });
+  },
+
+  /** Мимо — свист воздуха. */
+  whiff() {
+    noise({ dur: 0.13, vol: 0.06, filter: 'bandpass', f: 900, to: 2800, q: 1.5, attack: 0.03 });
+  },
+
+  /** Комар укусил: писклявое «ой» и сонное ворчание медвежонка. */
+  bite() {
+    tone({ f: 1400, to: 2100, dur: 0.06, vol: 0.04, type: 'square' });
+    tone({ f: 150, to: 120, dur: 0.35, vol: 0.07, type: 'sawtooth', at: 0.08, attack: 0.04 });
+    tone({ f: 157, to: 112, dur: 0.35, vol: 0.05, type: 'triangle', at: 0.08, attack: 0.04 });
+  },
+
+  /** Храп на выдохе — мягкое «хр-р-р». */
+  snore() {
+    for (let i = 0; i < 7; i++) noise({ dur: 0.09, vol: 0.022, at: i * 0.075, filter: 'bandpass', f: 380 + i * 15, q: 2.5, attack: 0.02 });
+    noise({ dur: 0.5, vol: 0.008, at: 0.55, filter: 'highpass', f: 2500, attack: 0.2 });
+  },
+
   /** Проиграли — грустные три ноты вниз. */
   lose() {
     [N.G5, N.E5].forEach((f, i) => tone({ f, dur: 0.22, vol: 0.06, at: i * 0.26 }));
@@ -281,6 +306,53 @@ export function sledHiss(): { set(level: number, speed: number): void; stop(): v
       gain.gain.setTargetAtTime(0, c.currentTime, 0.03);
       src.stop(c.currentTime + 0.2);
       lfo.stop(c.currentTime + 0.2);
+    },
+  };
+}
+
+/**
+ * Комариный писк: тонкий дрожащий звон. set() каждый кадр — сколько комаров сейчас летает.
+ * Чем их больше, тем громче и чуть выше.
+ */
+export function mosquitoWhine(): { set(count: number): void; stop(): void } {
+  const c = audio();
+  if (!c) return { set() {}, stop() {} };
+  const gain = c.createGain();
+  gain.gain.value = 0;
+  const band = c.createBiquadFilter();
+  band.type = 'bandpass';
+  band.frequency.value = 1300;
+  band.Q.value = 1.2;
+  band.connect(gain).connect(master);
+  const lfo = c.createOscillator();
+  lfo.frequency.value = 9;
+  const depth = c.createGain();
+  depth.gain.value = 18;
+  lfo.connect(depth);
+  // два чуть расстроенных комара звенят интереснее, чем один
+  const oscs = [610, 655].map((f) => {
+    const o = c.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.value = f;
+    depth.connect(o.frequency);
+    o.connect(band);
+    o.start();
+    return o;
+  });
+  lfo.start();
+  let stopped = false;
+  return {
+    set(count) {
+      if (stopped) return;
+      const t = c.currentTime;
+      gain.gain.setTargetAtTime(Math.min(count, 4) * 0.006, t, 0.08);
+      oscs.forEach((o, i) => o.frequency.setTargetAtTime((i ? 655 : 610) + Math.min(count, 5) * 12, t, 0.3));
+    },
+    stop() {
+      if (stopped) return;
+      stopped = true;
+      gain.gain.setTargetAtTime(0, c.currentTime, 0.03);
+      for (const o of [...oscs, lfo]) o.stop(c.currentTime + 0.2);
     },
   };
 }

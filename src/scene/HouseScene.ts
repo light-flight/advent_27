@@ -2,6 +2,7 @@ import { Application, Container, Graphics, Rectangle, Sprite, Texture, type Tick
 import { DOOR_DAY, dayNumber, type DateKey } from '../calendar';
 import { easeOutBack, tween } from '../anim';
 import { artTexture, canvasTexture, drawNumber, glowTexture, numberWidth, pixelTexture, subTexture } from '../pixel';
+import { BEAR_PAL_EXTRA, BEAR_PORTRAIT } from '../games/bearArt';
 import { PAL, SACK, SNEGIR } from '../sprites';
 import type { ResidentId } from '../days';
 import { drawHouseArt } from './houseArt';
@@ -9,7 +10,7 @@ import { ART_H, ART_W, HOUSE, MARGIN, WINDOWS, type Rect } from './layout';
 
 export type WindowState = 'locked' | 'available' | 'open';
 
-const RESIDENT_ART: Record<ResidentId, string[]> = { snegir: SNEGIR };
+const RESIDENT_ART: Record<ResidentId, string[]> = { snegir: SNEGIR, bear: BEAR_PORTRAIT };
 
 const SKY_TOP = 0x050820;
 /** Сколько арт-пикселей снега снизу обрезаем, чтобы дом стоял ниже, а над ним было больше неба. */
@@ -129,7 +130,7 @@ class WindowView {
 
   setResident(id: ResidentId | undefined): void {
     if (this.resident || !id) return;
-    const tex = artTexture(RESIDENT_ART[id], PAL);
+    const tex = artTexture(RESIDENT_ART[id], { ...PAL, ...BEAR_PAL_EXTRA });
     const s = new Sprite(tex);
     s.anchor.set(0.5, 1);
     s.position.set((this.rect.w - 4) / 2, this.rect.h - 4 - 3);

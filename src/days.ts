@@ -1,18 +1,20 @@
 // Весь контент календаря. Правка = поменять этот файл и задеплоить.
 import type { DateKey } from './calendar';
+import type { MosquitoParams } from './games/mosquito';
+import type { SledParams } from './games/sled';
 
-export type ResidentId = 'snegir';
+export type ResidentId = 'snegir' | 'bear';
 
 export const RESIDENTS: Record<ResidentId, { name: string }> = {
   snegir: { name: 'Снегирь' },
+  bear: { name: 'Медвежонок' },
 };
 
-export type Check = {
-  type: 'game';
-  game: 'sled';
+export type Check =
   /** Длина трассы в пикселях (≈ 75 px в секунду) и количество жизней. */
-  params: { length: number; lives: number };
-};
+  | { type: 'game'; game: 'sled'; params: SledParams }
+  /** Сколько секунд длится ночь и сколько укусов медвежонок стерпит. */
+  | { type: 'game'; game: 'mosquito'; params: MosquitoParams };
 
 export type Reward =
   | { kind: 'coupon'; title: string; note?: string }
@@ -46,6 +48,17 @@ export const DAYS: Day[] = [
     check: { type: 'game', game: 'sled', params: { length: 6000, lives: 3 } },
     // ЧЕРНОВИК: награда за 15 декабря не утверждена.
     reward: { kind: 'coupon', title: 'Завтрак в постель', note: 'Выбирай любое утро — Гоша принесёт завтрак прямо в кровать.' },
+  },
+  {
+    date: '2026-12-16',
+    resident: 'bear',
+    // ЧЕРНОВИК: текст реплики ещё не утверждён.
+    line: 'Ох-х… Зима! Медведям пора спать до самой весны. Только я улёгся — а тут ЖЖЖЖ! Откуда зимой комары?! Посиди со мной до утра, а? Шлёпай их, чтобы не кусались. Мне очень нужна твоя помощь… *зевает*',
+    doneLine: 'Хр-р… А? Это ты! Я так сладко выспался, спасибо, что охраняла. Ой… кажется, опять жужжит. Посидишь со мной ещё ночку?',
+    action: 'Посижу с тобой',
+    replay: { action: 'Ещё ночку' },
+    check: { type: 'game', game: 'mosquito', params: { duration: 45, lives: 5 } },
+    reward: { kind: 'coupon', title: 'Массаж 30 минут', note: 'Полчаса массажа от Гоши — в любой вечер, когда скажешь.' },
   },
 ];
 

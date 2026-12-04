@@ -4,7 +4,7 @@ import './style.css';
 import { TextureSource } from 'pixi.js';
 import { CALENDAR, DOOR_DAY, humanDate, isReached, type DateKey } from './calendar';
 import { dayContent, DAYS } from './days';
-import { playSled } from './games/sled';
+import { playGame } from './games';
 import { HouseScene } from './scene/HouseScene';
 import { initSound, sfx } from './sound';
 import { Store } from './store';
@@ -106,7 +106,7 @@ async function main() {
         // повторный заезд просто для удовольствия: прогресс и награды не трогаем
         if (again) {
           scene.suspend();
-          await playSled(scene.app, content.check.params, true);
+          await playGame(scene.app, content.check, true);
           scene.restore();
         }
         return;
@@ -121,7 +121,7 @@ async function main() {
       if (!start) return;
 
       scene.suspend();
-      const won = await playSled(scene.app, content.check.params);
+      const won = await playGame(scene.app, content.check);
       scene.restore();
       if (!won) return;
 
