@@ -314,11 +314,20 @@ button {
   gap: 10px;
   padding: 19px 3px 19px 0;
   color: var(--red);
+  /* тёмные полосы только там, где рамка: под левым краем нет ничего тёмного,
+     что могло бы просвечивать при повороте */
   background:
-    radial-gradient(circle at 0 3px, var(--paper) var(--notch), var(--ink) var(--notch) calc(var(--notch) + 3px), transparent calc(var(--notch) + 3px)),
-    radial-gradient(circle at 0 calc(100% - 3px), var(--paper) var(--notch), var(--ink) var(--notch) calc(var(--notch) + 3px), transparent calc(var(--notch) + 3px)),
+    radial-gradient(circle at 0 3px, transparent var(--notch), var(--ink) var(--notch) calc(var(--notch) + 3px), transparent calc(var(--notch) + 3px)),
+    radial-gradient(circle at 0 calc(100% - 3px), transparent var(--notch), var(--ink) var(--notch) calc(var(--notch) + 3px), transparent calc(var(--notch) + 3px)),
     var(--stub-stripes) 0 3px / calc(100% - 3px) calc(100% - 6px) no-repeat,
-    var(--ink);
+    linear-gradient(var(--ink), var(--ink)) 0 0 / 100% 3px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 0 100% / 100% 3px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) 100% 0 / 3px 100% no-repeat;
+  /* вырезы — настоящие дырки, а не круги цвета бумаги */
+  --notch-mask-top: radial-gradient(circle at 0 3px, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) 0 0 / 100% 51% no-repeat;
+  --notch-mask-bottom: radial-gradient(circle at 0 calc(100% - 3px), transparent var(--notch), #000 calc(var(--notch) + 0.5px)) 0 100% / 100% 51% no-repeat;
+  -webkit-mask: var(--notch-mask-top), var(--notch-mask-bottom);
+  mask: var(--notch-mask-top), var(--notch-mask-bottom);
   transform-origin: 0 100%;
   transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
