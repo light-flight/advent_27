@@ -10,6 +10,7 @@ export type HouseArt = {
   sky: HTMLCanvasElement;
   hills: HTMLCanvasElement;
   house: HTMLCanvasElement;
+  tree: HTMLCanvasElement;
   front: HTMLCanvasElement;
   /** Лампочки гирлянды (мерцают в сцене). */
   garland: Point[];
@@ -285,7 +286,9 @@ export function drawHouseArt(): HouseArt {
   }
   h.globalAlpha = 1;
 
-  // ёлка слева от дома
+  // ёлка слева от дома — на своём слое: она ближе дома и при наклоне телефона сдвигается сильнее
+  const treeLayer = layer();
+  const tc = treeLayer.ctx;
   const treeLights: Point[] = [];
   const tree = { x: 14, base: 446, h: 78 };
   for (let y = 0; y < tree.h; y++) {
@@ -293,16 +296,16 @@ export function drawHouseArt(): HouseArt {
     const w = Math.floor(3 + (y / tree.h) * 18 - (16 - tier) * 0.35);
     for (let dx = -w; dx <= w; dx++) {
       const snow = tier < 2 && Math.abs(dx) < w - 1;
-      px(h, tree.x + dx, tree.base - tree.h + y, snow ? '#eef3ff' : (dx * 5 + y * 3 + (dx * y) % 4) % 9 === 0 ? '#1f5536' : tier > 12 && Math.abs(dx) > w - 3 ? '#1f5536' : '#2f7a4c');
+      px(tc, tree.x + dx, tree.base - tree.h + y, snow ? '#eef3ff' : (dx * 5 + y * 3 + (dx * y) % 4) % 9 === 0 ? '#1f5536' : tier > 12 && Math.abs(dx) > w - 3 ? '#1f5536' : '#2f7a4c');
     }
     if (y > 6 && y % 8 === 4) treeLights.push({ x: tree.x - w + 2 + Math.floor(rand() * (w * 2 - 3)), y: tree.base - tree.h + y });
   }
-  px(h, tree.x - 2, tree.base, '#4f2e19', 4, 4);
+  px(tc, tree.x - 2, tree.base, '#4f2e19', 4, 4);
   // пятиконечная звезда на макушке
   const STAR = ['   #   ', '  #o#  ', '###o###', ' ##### ', '  ###  ', ' ## ## ', '##   ##'];
   STAR.forEach((row, sy) =>
     [...row].forEach((ch, sx) => {
-      if (ch !== ' ') px(h, tree.x - 3 + sx, tree.base - tree.h + sy, ch === 'o' ? '#fff3b0' : '#ffd257');
+      if (ch !== ' ') px(tc, tree.x - 3 + sx, tree.base - tree.h + sy, ch === 'o' ? '#fff3b0' : '#ffd257');
     }),
   );
 
@@ -340,5 +343,5 @@ export function drawHouseArt(): HouseArt {
     { x: lantern.x + 2.5, y: lantern.y + 5, r: 34 },
     { x: cabin.x + 3, y: cabin.y + 7, r: 10, far: true },
   ];
-  return { sky: sky.c, hills: hills.c, house: house.c, front: front.c, garland, stars, treeLights, warmLights };
+  return { sky: sky.c, hills: hills.c, house: house.c, tree: treeLayer.c, front: front.c, garland, stars, treeLights, warmLights };
 }

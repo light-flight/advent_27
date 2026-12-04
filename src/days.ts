@@ -43,7 +43,7 @@ export const DAYS: Day[] = [
     doneLine: 'Чик-чирик! Это был лучший спуск в моей жизни. Спасибо, что помогла! У меня до сих пор перья дыбом — может, ещё разок?',
     action: 'Поехали!',
     replay: { action: 'Ещё разок!' },
-    check: { type: 'game', game: 'sled', params: { length: 4000, lives: 3 } },
+    check: { type: 'game', game: 'sled', params: { length: 6000, lives: 3 } },
     // ЧЕРНОВИК: награда за 15 декабря не утверждена.
     reward: { kind: 'coupon', title: 'Завтрак в постель', note: 'Выбирай любое утро — Гоша принесёт завтрак прямо в кровать.' },
   },

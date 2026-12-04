@@ -3,6 +3,7 @@ import { humanDate, type DateKey } from '../calendar';
 import { DAYS, RESIDENTS, type Day } from '../days';
 import { artDataUrl } from '../pixel';
 import { PAL, SACK, SNEGIR } from '../sprites';
+import { sfx } from '../sound';
 import type { Store } from '../store';
 import { el, overlay, typewriter } from './dom';
 import { ticket } from './ticket';
@@ -39,6 +40,7 @@ export function showReward(day: Day): Promise<void> {
     sack.src = artDataUrl(SACK, PAL, 4);
     const box = el('div', 'reward', [el('h2', 'reward-title', ['Награда!']), ticket(day.reward, day.date), sack, btn]);
     const { close } = overlay('reward-overlay', box);
+    sfx.bell();
     btn.addEventListener('click', async () => {
       await close();
       resolve();

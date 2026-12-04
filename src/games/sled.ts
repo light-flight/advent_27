@@ -1,8 +1,8 @@
 // Мини-игра «Санки»: снегирь едет с горки, тап — прыжок через препятствия.
-import { haptic } from '../haptics';
 import { Application, Container, Graphics, Sprite, Texture, TilingSprite, type Ticker } from 'pixi.js';
 import { artDataUrl, artTexture, canvasTexture, pixelTexture, rng } from '../pixel';
 import { CROW_DOWN, CROW_UP, FIR, FLAG, HARE, HEART, HEART_EMPTY, PAL, ROCK, SLED, SNEGIR_SITTING, SNOWBALL, SNOWMAN, STUMP } from '../sprites';
+import { sfx, sledHiss } from '../sound';
 import { el } from '../ui/dom';
 
 export type SledParams = { length: number; lives: number };
@@ -21,12 +21,12 @@ const JUMP_V = 114;
 const HOLD_FROM = 0.08;
 const HOLD_TO = 0.3;
 /**
- * Скорость растёт от старта к финишу почти втрое. Кривая выгнута: первая половина
- * спокойная, основной разгон — ближе к флажку, чтобы его было чувствовать.
+ * Скорость растёт от старта к финишу почти втрое. Разгон резкий с первых секунд
+ * и до самого флажка не прекращается.
  */
-const SPEED_START = 58;
-const SPEED_END = 165;
-const speedAt = (progress: number) => SPEED_START + (SPEED_END - SPEED_START) * Math.min(Math.max(progress, 0), 1) ** 1.5;
+const SPEED_START = 76;
+const SPEED_END = 195;
+const speedAt = (progress: number) => SPEED_START + (SPEED_END - SPEED_START) * Math.min(Math.max(progress, 0), 1) ** 0.9;
 
 /** Высота снегиря с санками — для столкновений с тем, что висит над склоном. */
 const PLAYER_H = 14;
@@ -154,6 +154,10 @@ class SledGame {
   private mode: 'intro' | 'run' | 'crash' | 'finish' | 'done' = 'intro';
   private finishTimer = 0;
   private speed = 0;
+  /** Шорох полозьев. */
+  private hiss = sledHiss();
+  /** В этом прыжке уже прозвучал «высокий» хвост. */
+  private highSound = false;
   private keyHandler = (e: KeyboardEvent) => {
     if (e.code === 'Space' || e.code === 'ArrowUp') {
       e.preventDefault();
@@ -319,12 +323,16 @@ class SledGame {
     let x = 260;
     let count = 0;
     let last: Kind | null = null;
+    // во второй половине трассы обрывов всегда хотя бы два: к середине — первый, к 80% — второй
+    let lateCliffs = 0;
     while (x < this.params.length - 120) {
       const progress = x / this.params.length;
       // первые два — пенёк или камень, чтобы освоиться; одно и то же два раза подряд не ставим
       const pool = specs.filter((sp) => (count < 2 ? sp.from === 0 : progress >= sp.from) && sp.kind !== last);
       let r = rand() * pool.reduce((sum, sp) => sum + sp.weight, 0);
-      const kind = (pool.find((sp) => (r -= sp.weight) < 0) ?? pool[0]).kind;
+      const owed = (progress >= 0.55 && lateCliffs < 1) || (progress >= 0.8 && lateCliffs < 2);
+      const kind: Kind = owed && last !== 'cliff' ? 'cliff' : (pool.find((sp) => (r -= sp.weight) < 0) ?? pool[0]).kind;
+      if (kind === 'cliff' && progress >= 0.5) lateCliffs += 1;
       // x — где снегирь встретит препятствие; ширина обрыва нужна, чтобы отмерить следующее от его края
       const width = this.addObstacle(kind, x, rand);
       last = kind;
@@ -410,7 +418,6 @@ class SledGame {
 
   private jump(): void {
     if (this.mode !== 'run') return;
-    haptic();
     this.buffer = 0.14;
     this.held = true;
   }
@@ -421,6 +428,10 @@ class SledGame {
     this.time += dt;
 
     if (this.mode === 'run' || this.mode === 'finish') this.step(dt);
+    // тряска гаснет в любом режиме: после проигрыша step() уже не идёт, а фон трясло бесконечно
+    this.shake = Math.max(0, this.shake - dt * 3);
+    const onSnow = (this.mode === 'run' || this.mode === 'finish') && this.grounded && this.fall <= 0 && this.speed > 0;
+    this.hiss.set(onSnow ? 1 : 0, this.speed / SPEED_END);
 
     // отрисовка
     const playerScreen = PLAYER_X;
@@ -577,12 +588,13 @@ class SledGame {
     this.speed = this.mode === 'finish' ? Math.max(0, this.speed - 140 * dt) : speedAt(progress);
     this.d += this.speed * dt;
     this.invuln = Math.max(0, this.invuln - dt);
-    this.shake = Math.max(0, this.shake - dt * 3);
     this.buffer = Math.max(0, this.buffer - dt);
     this.coyote = this.grounded ? 0.1 : Math.max(0, this.coyote - dt);
 
     if (this.buffer > 0 && (this.grounded || this.coyote > 0) && this.mode === 'run') {
       this.vy = JUMP_V;
+      sfx.jump();
+      this.highSound = false;
       this.jumpTime = 0;
       this.grounded = false;
       this.coyote = 0;
@@ -604,6 +616,10 @@ class SledGame {
       // палец держат — на подъёме гравитация не тянет вниз, снегирь взлетает выше
       const floating = this.held && this.vy > 0 && this.jumpTime >= HOLD_FROM && this.jumpTime < HOLD_TO;
       if (!floating) this.vy -= GRAVITY * dt;
+      else if (!this.highSound && this.jumpTime > HOLD_FROM + 0.05) {
+        this.highSound = true;
+        sfx.jumpHigh();
+      }
       this.jy += this.vy * dt;
       if (this.jy <= 0) {
         this.jy = 0;
@@ -660,6 +676,7 @@ class SledGame {
 
     if (this.mode === 'run' && this.d >= this.params.length + 10) {
       this.mode = 'finish';
+      sfx.fanfare();
     }
     if (this.mode === 'finish' && this.speed <= 0) {
       this.finishTimer += dt;
@@ -687,9 +704,12 @@ class SledGame {
     this.shake = 1;
     this.invuln = 1.3;
     this.renderHearts();
-    haptic(60);
+    if (navigator.vibrate) navigator.vibrate(60);
+    if (o.kind === 'cliff') sfx.fall();
+    else sfx.hit();
     if (this.lives <= 0) {
       this.mode = 'crash';
+      setTimeout(() => sfx.lose(), o.kind === 'cliff' ? 800 : 350);
       this.showMessage('Ой! Снегирь кувыркнулся в сугроб. Попробуем ещё?', 'Ещё разок', () => {
         this.player.rotation = ANGLE;
         this.reset();
@@ -722,6 +742,7 @@ class SledGame {
   }
 
   private finish(won: boolean): void {
+    this.hiss.stop();
     window.removeEventListener('keydown', this.keyHandler);
     window.removeEventListener('keyup', this.keyUpHandler);
     window.removeEventListener('pointerup', this.release);

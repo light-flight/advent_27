@@ -1,0 +1,277 @@
+// Звуковые эффекты: 8-битный синтез прямо в браузере, без аудиофайлов.
+// iPhone пускает звук только после первого касания, поэтому AudioContext
+// создаём и «будим» на жестах. Беззвучный режим телефона уважаем.
+
+const KEY = 'advent27:sound';
+
+let ctx: AudioContext | null = null;
+let master: GainNode;
+let noiseBuf: AudioBuffer;
+let enabled = localStorage.getItem(KEY) !== 'off';
+
+export function soundEnabled(): boolean {
+  return enabled;
+}
+
+export function setSoundEnabled(on: boolean): void {
+  enabled = on;
+  localStorage.setItem(KEY, on ? 'on' : 'off');
+  if (ctx) master.gain.setTargetAtTime(on ? 0.6 : 0, ctx.currentTime, 0.02);
+}
+
+/** Подписаться на жесты, чтобы разбудить звук, как только iPhone разрешит. */
+export function initSound(): void {
+  // ambient: телефон на беззвучном — звуков нет, а её музыка в других приложениях не прерывается
+  const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+  if (session) session.type = 'ambient';
+  const wake = () => void audio();
+  for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'])
+    window.addEventListener(ev, wake, { capture: true, passive: true });
+  // свернули приложение — звук на паузу; вернулась — разбудит первый же тап
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) void ctx?.suspend();
+  });
+}
+
+function audio(): AudioContext | null {
+  if (!ctx) {
+    try {
+      ctx = new AudioContext();
+    } catch {
+      return null;
+    }
+    master = ctx.createGain();
+    master.gain.value = enabled ? 0.6 : 0;
+    master.connect(ctx.destination);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const data = noiseBuf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  }
+  if (ctx.state !== 'running' && !document.hidden) void ctx.resume();
+  return ctx;
+}
+
+/**
+ * Контекст, если звук включён. Самый первый звук может прийти, пока контекст
+ * ещё просыпается (resume асинхронный) — он прозвучит, как только тот проснётся.
+ */
+function live(): AudioContext | null {
+  if (!enabled) return null;
+  const c = audio();
+  return c && c.state !== 'closed' ? c : null;
+}
+
+/** Огибающая: быстрый вход и затухание до тишины к концу. */
+function envelope(c: AudioContext, t: number, dur: number, vol: number, attack = 0.005): GainNode {
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  g.connect(master);
+  return g;
+}
+
+type Tone = { f: number; to?: number; dur: number; type?: OscillatorType; vol?: number; at?: number; attack?: number };
+
+function tone({ f, to, dur, type = 'square', vol = 0.1, at = 0, attack }: Tone): void {
+  const c = live();
+  if (!c) return;
+  const t = c.currentTime + at;
+  const osc = c.createOscillator();
+  osc.type = type;
+  osc.frequency.setValueAtTime(f, t);
+  if (to) osc.frequency.exponentialRampToValueAtTime(to, t + dur);
+  osc.connect(envelope(c, t, dur, vol, attack));
+  osc.start(t);
+  osc.stop(t + dur + 0.02);
+}
+
+type Noise = { dur: number; vol?: number; at?: number; filter?: BiquadFilterType; f?: number; to?: number; q?: number; attack?: number };
+
+function noise({ dur, vol = 0.1, at = 0, filter = 'bandpass', f = 2000, to, q = 1, attack }: Noise): void {
+  const c = live();
+  if (!c) return;
+  const t = c.currentTime + at;
+  const src = c.createBufferSource();
+  src.buffer = noiseBuf;
+  src.loop = true;
+  const biq = c.createBiquadFilter();
+  biq.type = filter;
+  biq.Q.value = q;
+  biq.frequency.setValueAtTime(f, t);
+  if (to) biq.frequency.exponentialRampToValueAtTime(to, t + dur);
+  src.connect(biq).connect(envelope(c, t, dur, vol, attack));
+  src.start(t, Math.random() * 0.5);
+  src.stop(t + dur + 0.02);
+}
+
+// ноты
+const N = { C5: 523, E5: 659, G5: 784, C6: 1047, E6: 1319, G6: 1568, C7: 2093 };
+
+export const sfx = {
+  /** Нажатие кнопки — бубенчик с саней: два быстрых «дзинь», будто его тряхнули. */
+  click() {
+    const base = 2100 + Math.random() * 250;
+    for (const [at, v] of [
+      [0, 1],
+      [0.045, 0.55],
+    ]) {
+      // у бубенчика обертоны негармоничные — поэтому он звенит, а не пищит
+      tone({ f: base, dur: 0.22, vol: 0.035 * v, type: 'sine', at, attack: 0.001 });
+      tone({ f: base * 1.47, dur: 0.14, vol: 0.02 * v, type: 'sine', at, attack: 0.001 });
+      tone({ f: base * 2.32, dur: 0.08, vol: 0.012 * v, type: 'sine', at, attack: 0.001 });
+      noise({ dur: 0.025, vol: 0.025 * v, at, filter: 'highpass', f: 6000 });
+    }
+  },
+
+  /** Буква в коде — щелчок клавиши. */
+  key() {
+    tone({ f: 700 + Math.random() * 300, dur: 0.03, vol: 0.06 });
+    noise({ dur: 0.02, vol: 0.05, filter: 'highpass', f: 3000 });
+  },
+
+  /** Неверный код. */
+  buzz() {
+    for (const at of [0, 0.13]) {
+      tone({ f: 110, dur: 0.11, vol: 0.09, at });
+      tone({ f: 117, dur: 0.11, vol: 0.09, at, type: 'sawtooth' });
+    }
+  },
+
+  /** Верный код — радостный перелив. */
+  chime() {
+    [N.C6, N.E6, N.G6].forEach((f, i) => tone({ f, dur: 0.12, vol: 0.07, at: i * 0.07 }));
+    tone({ f: N.C7, dur: 0.6, vol: 0.07, at: 0.21 });
+    tone({ f: N.C6, dur: 0.6, vol: 0.08, at: 0.21, type: 'triangle' });
+  },
+
+  /** Окошко ещё закрыто или там пока никто не живёт — тук-тук-тук. */
+  knock() {
+    // стук костяшками по дереву: щелчок удара + короткий глухой отзвук доски, без «пиу» по тону.
+    // Отзвук чуть выше настоящего — динамик телефона басы почти не играет.
+    [0, 0.22, 0.44].forEach((at, i) => {
+      const v = i === 0 ? 1 : 0.85;
+      noise({ dur: 0.012, vol: 0.45 * v, at, filter: 'bandpass', f: 2500, q: 1.5, attack: 0.0005 });
+      noise({ dur: 0.06, vol: 0.5 * v, at, filter: 'bandpass', f: 850, q: 5, attack: 0.001 });
+      tone({ f: 230, dur: 0.07, vol: 0.45 * v, type: 'sine', at, attack: 0.001 });
+      tone({ f: 470, dur: 0.045, vol: 0.2 * v, type: 'sine', at, attack: 0.001 });
+    });
+  },
+
+  /** Окошко открывается — волшебный перелив вверх, как у музыкальной шкатулки, с искрами. */
+  open() {
+    const notes = [N.C6, 1175, N.E6, N.G6, 1760, N.C7, 2637];
+    notes.forEach((f, i) => {
+      const at = i * 0.05;
+      tone({ f, dur: 0.6, vol: 0.035 - i * 0.003, type: 'sine', at, attack: 0.002 });
+      tone({ f: f * 2, dur: 0.15, vol: 0.008, type: 'triangle', at, attack: 0.002 });
+    });
+    // мерцающая «пыльца» сверху
+    noise({ dur: 0.7, vol: 0.012, at: 0.05, filter: 'bandpass', f: 7000, to: 10000, q: 2, attack: 0.25 });
+  },
+
+  /** Награда — колокольчик «дзынь-дзынь». */
+  bell() {
+    for (const [at, f] of [
+      [0, N.E6],
+      [0.18, N.G6],
+    ]) {
+      tone({ f, dur: 1.2, vol: 0.08, at, type: 'sine', attack: 0.002 });
+      tone({ f: f * 2.76, dur: 0.5, vol: 0.03, at, type: 'sine', attack: 0.002 });
+      tone({ f: f * 5.4, dur: 0.2, vol: 0.015, at, type: 'sine', attack: 0.002 });
+      tone({ f: f * 2, dur: 0.08, vol: 0.03, at });
+    }
+  },
+
+  /** Мешок открылся — шуршание. */
+  rustle() {
+    for (let i = 0; i < 5; i++) noise({ dur: 0.07 + Math.random() * 0.05, vol: 0.07, at: i * 0.06 + Math.random() * 0.03, f: 2500 + Math.random() * 2000, q: 0.8 });
+  },
+
+  /** Корешок оторвали — треск бумаги. */
+  rip() {
+    for (let i = 0; i < 14; i++) noise({ dur: 0.025, vol: 0.04 + i * 0.006, at: i * 0.022 + Math.random() * 0.01, filter: 'highpass', f: 1800 + Math.random() * 1500 });
+    noise({ dur: 0.12, vol: 0.12, at: 0.32, f: 2500, q: 0.6 });
+  },
+
+  /** Прыжок — «пью» вверх. */
+  jump() {
+    tone({ f: 300, to: 620, dur: 0.12, vol: 0.07 });
+  },
+
+  /** Палец держат — прыжок тянется выше. */
+  jumpHigh() {
+    tone({ f: 620, to: 1250, dur: 0.22, vol: 0.06, type: 'triangle' });
+  },
+
+  /** Столкновение — «бум». */
+  hit() {
+    tone({ f: 150, to: 45, dur: 0.3, vol: 0.35, type: 'triangle' });
+    noise({ dur: 0.25, vol: 0.25, filter: 'lowpass', f: 1200, to: 200 });
+  },
+
+  /** Падение в обрыв — свист вниз. */
+  fall() {
+    tone({ f: 1100, to: 140, dur: 0.6, vol: 0.06 });
+    tone({ f: 1108, to: 142, dur: 0.6, vol: 0.04, type: 'triangle' });
+    tone({ f: 110, to: 50, dur: 0.2, vol: 0.25, at: 0.58, type: 'triangle' });
+  },
+
+  /** Доехали — маленькие фанфары. */
+  fanfare() {
+    [N.G5, N.C6, N.E6, N.G6].forEach((f, i) => tone({ f, dur: 0.1, vol: 0.07, at: i * 0.11 }));
+    tone({ f: N.C7, dur: 0.7, vol: 0.07, at: 0.44 });
+    tone({ f: N.E6, dur: 0.7, vol: 0.05, at: 0.44 });
+    tone({ f: N.C5, dur: 0.7, vol: 0.1, at: 0.44, type: 'triangle' });
+  },
+
+  /** Проиграли — грустные три ноты вниз. */
+  lose() {
+    [N.G5, N.E5].forEach((f, i) => tone({ f, dur: 0.22, vol: 0.06, at: i * 0.26 }));
+    tone({ f: N.C5, to: 400, dur: 0.6, vol: 0.06, at: 0.52 });
+    tone({ f: N.C5 / 2, to: 200, dur: 0.6, vol: 0.08, at: 0.52, type: 'triangle' });
+  },
+};
+
+/**
+ * Шорох полозьев, как у сноуборда: шипящий шум, громче и выше с разгоном.
+ * set() вызывается каждый кадр: level 0 — в воздухе, 1 — на снегу; speed 0..1.
+ */
+export function sledHiss(): { set(level: number, speed: number): void; stop(): void } {
+  const c = audio();
+  if (!c) return { set() {}, stop() {} };
+  const src = c.createBufferSource();
+  src.buffer = noiseBuf;
+  src.loop = true;
+  const band = c.createBiquadFilter();
+  band.type = 'bandpass';
+  band.Q.value = 0.7;
+  band.frequency.value = 1500;
+  // медленное покачивание фильтра — будто доска режет снег дугами
+  const lfo = c.createOscillator();
+  lfo.frequency.value = 0.8;
+  const depth = c.createGain();
+  depth.gain.value = 250;
+  lfo.connect(depth).connect(band.frequency);
+  const gain = c.createGain();
+  gain.gain.value = 0;
+  src.connect(band).connect(gain).connect(master);
+  src.start();
+  lfo.start();
+  let stopped = false;
+  return {
+    set(level, speed) {
+      if (stopped) return;
+      const t = c.currentTime;
+      gain.gain.setTargetAtTime(level * (0.012 + speed * 0.025), t, level ? 0.05 : 0.02);
+      band.frequency.setTargetAtTime(1200 + speed * 2200, t, 0.1);
+    },
+    stop() {
+      if (stopped) return;
+      stopped = true;
+      gain.gain.setTargetAtTime(0, c.currentTime, 0.03);
+      src.stop(c.currentTime + 0.2);
+      lfo.stop(c.currentTime + 0.2);
+    },
+  };
+}

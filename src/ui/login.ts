@@ -1,5 +1,5 @@
 // Вход: 5 клеточек как в 2FA, проверка сразу после пятой буквы.
-import { haptic } from '../haptics';
+import { sfx } from '../sound';
 import { el } from './dom';
 
 export const CODES = ['HTBWY', 'HTBWU', 'HTDWY', 'HTDWU'];
@@ -53,13 +53,14 @@ export function showLogin(): Promise<void> {
     input.addEventListener('input', () => {
       if (checking) return;
       input.value = normalize(input.value);
+      sfx.key();
       hint.textContent = ' ';
       render();
-      haptic();
       if (input.value.length < LENGTH) return;
       checking = true;
       if (CODES.includes(input.value)) {
         row.classList.add('ok');
+        sfx.chime();
         hint.textContent = 'Добро пожаловать домой ✨';
         input.blur();
         setTimeout(() => {
@@ -71,7 +72,7 @@ export function showLogin(): Promise<void> {
         }, 900);
       } else {
         row.classList.add('shake');
-        haptic(80);
+        sfx.buzz();
         hint.textContent = 'Попробуй ещё';
         setTimeout(() => {
           row.classList.remove('shake');

@@ -270,9 +270,13 @@ export class HouseScene {
     house.addChild(door.container);
     glows.addChild(door.glow);
 
-    // гирлянда и огоньки на ёлке
+    // гирлянда и огоньки на ёлке (ёлка на своём слое — её огоньки едут вместе с ней)
     const colors = [0xff5a4f, 0xffd257, 0x5ee08a, 0x5ab8ff];
+    const treeLayer = new Container();
+    const treeGlows = new Container();
+    treeLayer.addChild(artSprite(art.tree));
     [...art.garland, ...art.treeLights].forEach((p, i) => {
+      const onTree = i >= art.garland.length;
       const s = new Sprite(px);
       s.position.set(p.x, p.y);
       s.width = s.height = 2;
@@ -284,8 +288,8 @@ export class HouseScene {
       const c = colors[i % colors.length];
       s.tint = c;
       g.tint = c;
-      house.addChild(s);
-      glows.addChild(g);
+      (onTree ? treeLayer : house).addChild(s);
+      (onTree ? treeGlows : glows).addChild(g);
       this.bulbs.push({ s, g, i });
     });
 
@@ -312,7 +316,6 @@ export class HouseScene {
     this.sack.on('pointertap', () => this.onSackTap());
     this.sackBadge.position.set(5, -19);
     this.sack.addChild(this.sackBadge);
-    house.addChild(this.sack);
     house.addChild(glows);
 
     // тёплые огоньки (фонарь, избушка вдали) — тихо дышат, как живой огонь
@@ -326,6 +329,12 @@ export class HouseScene {
       (p.far ? hills : glows).addChild(g);
       this.warm.push({ g, phase: Math.random() * 6 });
     }
+
+    // ёлка и мешок стоят ближе дома: при наклоне телефона сдвигаются сильнее, дом выглядит объёмнее
+    const treeL = mkLayer(1.2);
+    treeL.addChild(treeLayer, treeGlows);
+    const sackL = mkLayer(1.1);
+    sackL.addChild(this.sack);
 
     const midSnow = mkLayer(1.1);
     const front = mkLayer(1.6);
@@ -386,8 +395,8 @@ export class HouseScene {
     this.cam.x += (this.cam.tx - this.cam.x) * Math.min(1, dt * 4);
     this.cam.y += (this.cam.ty - this.cam.y) * Math.min(1, dt * 4);
     for (const { c, k } of this.layers) {
-      c.x = -this.cam.x * 5 * (k - 1);
-      c.y = -this.cam.y * 3 * (k - 1);
+      c.x = -this.cam.x * 12 * (k - 1);
+      c.y = -this.cam.y * 7 * (k - 1);
     }
 
     // снег: падает по всей видимой области
@@ -499,9 +508,10 @@ export class HouseScene {
     window.addEventListener('deviceorientation', (e) => {
       if (e.beta == null || e.gamma == null) return;
       base ??= { b: e.beta, g: e.gamma };
-      // медленно подтягиваем «ноль» к текущему положению телефона
-      base.b += (e.beta - base.b) * 0.01;
-      base.g += (e.gamma - base.g) * 0.01;
+      // «ноль» очень медленно (секунд за 10) подтягивается к тому, как телефон держат:
+      // наклоны ощущаются, а если лечь с телефоном — картинка потихоньку встанет на место
+      base.b += (e.beta - base.b) * 0.0015;
+      base.g += (e.gamma - base.g) * 0.0015;
       this.cam.tx = Math.max(-1, Math.min(1, (e.gamma - base.g) / 20));
       this.cam.ty = Math.max(-1, Math.min(1, (e.beta - base.b) / 20));
     });

@@ -236,3 +236,27 @@ export const SACK = [
   'wwwRRRRRRRRRRRRwww',
   'wwwwwwwwwwwwwwwwww',
 ];
+
+/** Иконка звука: включён. 12×8 */
+export const SPEAKER_ON = [
+  '....w.......',
+  '...ww...w...',
+  'wwwww.w..w..',
+  'wwwww..w.w..',
+  'wwwww..w.w..',
+  'wwwww.w..w..',
+  '...ww...w...',
+  '....w.......',
+];
+
+/** Иконка звука: выключен. 12×8 */
+export const SPEAKER_OFF = [
+  '....w.......',
+  '...ww.......',
+  'wwwww.r...r.',
+  'wwwww..r.r..',
+  'wwwww...r...',
+  'wwwww..r.r..',
+  '...ww.r...r.',
+  '....w.......',
+];

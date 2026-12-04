@@ -5,15 +5,25 @@ import { TextureSource } from 'pixi.js';
 import { CALENDAR, DOOR_DAY, humanDate, isReached, type DateKey } from './calendar';
 import { dayContent, DAYS } from './days';
 import { playSled } from './games/sled';
-import { haptic, hapticButtons } from './haptics';
 import { HouseScene } from './scene/HouseScene';
+import { initSound, sfx } from './sound';
 import { Store } from './store';
 import { el, toast } from './ui/dom';
 import { showLogin } from './ui/login';
 import { showBag, showBubble, showReward } from './ui/panels';
+import { soundToggle } from './ui/soundToggle';
 
 TextureSource.defaultOptions.scaleMode = 'nearest';
-hapticButtons();
+initSound();
+// тихий щелчок на любую кнопку интерфейса (capture — чтобы не мешал stopPropagation)
+document.addEventListener(
+  'click',
+  (e) => {
+    const btn = (e.target as Element | null)?.closest?.('button');
+    if (btn && !btn.classList.contains('sound-toggle')) sfx.click();
+  },
+  true,
+);
 
 /** Секретная ссылка для Гоши: ?preview — все окошки открыты, прогресс не сохраняется. */
 const preview = new URLSearchParams(location.search).has('preview');
@@ -26,6 +36,9 @@ async function main() {
   const scene = await HouseScene.create(document.getElementById('app')!);
 
   if (preview) document.body.appendChild(el('div', 'preview-badge', ['ПРЕВЬЮ · прогресс не сохраняется']));
+  document.body.appendChild(soundToggle());
+  // ВРЕМЕННО: какая сборка открыта. Убрать, когда разработка закончится.
+  document.body.appendChild(el('div', 'version-badge', [import.meta.env.DEV ? 'dev' : `v ${__BUILD__}`]));
 
   const refresh = () => {
     for (const day of CALENDAR) {
@@ -54,24 +67,26 @@ async function main() {
   let busy = false;
   scene.onSackTap = () => {
     if (busy) return;
-    haptic();
+    sfx.rustle();
     showBag(store);
   };
 
   scene.onWindowTap = async (day) => {
     if (busy) return;
-    haptic();
     if (!isOpen(day)) {
+      sfx.knock();
       toast(day === DOOR_DAY ? `Дверь откроется ${humanDate(day)}` : `Это окошко откроется ${humanDate(day)}`);
       return;
     }
     const content = dayContent(day);
     if (!content) {
+      sfx.knock();
       toast('Здесь пока никто не живёт');
       return;
     }
     busy = true;
     try {
+      sfx.open();
       await scene.openWindow(day, content.resident);
 
       if (store.isDone(day)) {
