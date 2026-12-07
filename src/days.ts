@@ -5,6 +5,7 @@ import type { MosquitoParams } from './games/mosquito';
 import type { SledParams } from './games/sled';
 import type { VoiceSleighParams } from './games/voiceSleigh';
 import type { TiltMazeParams } from './games/tiltMaze';
+import type { MelodyParams } from './games/melody';
 
 export type ResidentId = 'snegir' | 'bear';
 
@@ -23,7 +24,9 @@ export type Check =
   /** Сколько секунд лететь и сколько столкновений сани выдержат. */
   | { type: 'game'; game: 'voiceSleigh'; params: VoiceSleighParams }
   /** Какой лабиринт, сколько звёздочек собрать, по желанию — лимит времени в секундах. */
-  | { type: 'game'; game: 'tiltMaze'; params: TiltMazeParams };
+  | { type: 'game'; game: 'tiltMaze'; params: TiltMazeParams }
+  /** Мелодии-уровни по порядку: имя готовой из MELODIES (games/melody.ts) или своя { title, notes, bpm, chords?, start? }. */
+  | { type: 'game'; game: 'melody'; params: MelodyParams };
 
 export type Reward =
   | { kind: 'coupon'; title: string; note?: string }
@@ -95,6 +98,20 @@ export const DAYS: Day[] = [
     check: { type: 'game', game: 'tiltMaze', params: { level: 'first', stars: 5 } },
     // ЧЕРНОВИК: награда за 18 декабря не утверждена.
     reward: { kind: 'coupon', title: 'Какао-вечер', note: 'Гоша варит какао с зефирками, а фильм выбираешь ты.' },
+  },
+  {
+    date: '2026-12-20',
+    // ЧЕРНОВИК: житель-заглушка, пока не выбрали, кто живёт в этом окошке.
+    resident: 'snegir',
+    // ЧЕРНОВИК: текст реплики ещё не утверждён.
+    line: 'Чик-чирик! На ёлку повесили волшебные колокольчики — и каждый поёт свою ноту! Они сыграют начало новогодней песенки, а ты повтори. Соберёшь три мелодии — устроим настоящий концерт!',
+    doneLine: 'Чик-чирик! Вот это был концерт! Колокольчики до сих пор тихонько звенят. Сыграем ещё разок?',
+    action: 'Сыграем!',
+    replay: { action: 'Ещё концерт' },
+    // уровни по нарастанию: ёлочка → Jingle Bells → Фея Драже; ноты и темп — в MELODIES (games/melody.ts)
+    check: { type: 'game', game: 'melody', params: { levels: ['yolochka', 'jingleBells', 'sugarPlum'] } },
+    // ЧЕРНОВИК: награда за 20 декабря не утверждена.
+    reward: { kind: 'coupon', title: 'Вечер караоке', note: 'Поём новогодние песни дуэтом — Гоша не отвертится.' },
   },
   {
     date: '2026-12-31',
