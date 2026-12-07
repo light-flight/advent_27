@@ -980,3 +980,148 @@ body:has(.game) .sound-toggle {
   background: rgba(255, 255, 255, 0.55);
   pointer-events: none;
 }
+
+/* ---------- Игра «Сани Деда Мороза» ---------- */
+.vs-progress-sleigh {
+  top: -16px;
+  width: 36px;
+}
+
+.vs-progress-star {
+  top: -9px;
+  right: -18px;
+  width: 26px;
+}
+
+.vs-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.vs-buttons .btn[disabled] {
+  opacity: 0.6;
+}
+
+/* Окошко с лицом с фронтальной камеры: внизу слева, над снегом */
+.vs-cam {
+  position: absolute;
+  left: 10px;
+  bottom: calc(14px + var(--safe-bottom));
+  width: min(26vw, 120px);
+  aspect-ratio: 40 / 50;
+  display: none;
+  pointer-events: none;
+}
+
+.vs-cam.show,
+.vs-cam.with-meter {
+  display: block;
+}
+
+.vs-video {
+  position: absolute;
+  left: calc(5 / 40 * 100%);
+  top: calc(8 / 50 * 100%);
+  width: calc(30 / 40 * 100%);
+  height: calc(36 / 50 * 100%);
+  object-fit: cover;
+  transform: scaleX(-1);
+  background: #0c1640;
+}
+
+.vs-cam:not(.show) .vs-frame,
+.vs-cam:not(.show) .vs-rec {
+  visibility: hidden;
+}
+
+.vs-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.vs-rec {
+  position: absolute;
+  top: calc(10 / 50 * 100%);
+  right: calc(7 / 40 * 100%);
+  padding: 1px 4px 1px 12px;
+  font-family: var(--font-head);
+  font-size: 10px;
+  line-height: 1.2;
+  color: #fff;
+  background: rgba(26, 22, 38, 0.6);
+  display: none;
+}
+
+.vs-rec::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: #ff3b3b;
+  animation: vs-rec-blink 1s steps(2) infinite;
+}
+
+.vs-rec.on {
+  display: block;
+}
+
+@keyframes vs-rec-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Шкала громкости рядом с окошком; риска — где сани висят ровно */
+.vs-meter {
+  position: absolute;
+  left: calc(100% + 8px);
+  bottom: calc(6 / 50 * 100%);
+  width: 10px;
+  height: calc(36 / 50 * 100%);
+  background: rgba(5, 8, 32, 0.55);
+  box-shadow: 0 0 0 2px var(--ink);
+  display: none;
+}
+
+.vs-cam.with-meter .vs-meter {
+  display: block;
+}
+
+.vs-meter-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0;
+  background: #7ee0ff;
+}
+
+.vs-meter-fill.up {
+  background: var(--gold);
+}
+
+.vs-meter-mark {
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  bottom: 41%;
+  height: 2px;
+  background: var(--snow);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+.game-voice .game-banner {
+  max-width: calc(100vw - 40px);
+  font-size: 16px;
+  white-space: normal;
+  text-align: center;
+}
