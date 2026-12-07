@@ -7,6 +7,7 @@ import type { VoiceSleighParams } from './games/voiceSleigh';
 import type { TiltMazeParams } from './games/tiltMaze';
 import type { MemoryParams } from './games/memory';
 import type { MelodyParams } from './games/melody';
+import type { GradientParams } from './games/gradient';
 
 export type ResidentId = 'snegir' | 'bear';
 
@@ -29,7 +30,9 @@ export type Check =
   /** Сколько пар (2–8), карточек в ряду (по умолчанию 4), по желанию — лимит ходов. */
   | { type: 'game'; game: 'memory'; params: MemoryParams }
   /** Мелодии-уровни по порядку: имя готовой из MELODIES (games/melody.ts) или своя { title, notes, bpm, chords?, start? }. */
-  | { type: 'game'; game: 'melody'; params: MelodyParams };
+  | { type: 'game'; game: 'melody'; params: MelodyParams }
+  /** Витражи-уровни по порядку: размер поля cols×rows, палитра из PALETTES (games/gradient.ts) или своя, какие стёклышки закреплены. */
+  | { type: 'game'; game: 'gradient'; params: GradientParams };
 
 export type Reward =
   | { kind: 'coupon'; title: string; note?: string }
@@ -129,6 +132,30 @@ export const DAYS: Day[] = [
     check: { type: 'game', game: 'melody', params: { levels: ['yolochka', 'jingleBells', 'sugarPlum'] } },
     // ЧЕРНОВИК: награда за 20 декабря не утверждена.
     reward: { kind: 'coupon', title: 'Вечер караоке', note: 'Поём новогодние песни дуэтом — Гоша не отвертится.' },
+  },
+  {
+    date: '2026-12-22',
+    // ЧЕРНОВИК: житель-заглушка, пока не выбрали, кто живёт в этом окошке.
+    resident: 'snegir',
+    // ЧЕРНОВИК: текст реплики ещё не утверждён.
+    line: 'Чик-чирик! Я собирал цветной витраж для окошка, а стёклышки взяли и перепутались! Поменяй их местами, чтобы цвета плавно перетекали друг в друга. Стёклышки с гвоздиком уже на своих местах.',
+    doneLine: 'Чик-чирик! Окошко светится всеми цветами — вся улица любуется! Соберём витражи ещё разок?',
+    action: 'Соберу!',
+    replay: { action: 'Ещё разок!' },
+    // уровни по нарастанию: поле растёт, оттенки ближе; палитры — в PALETTES (games/gradient.ts)
+    check: {
+      type: 'game',
+      game: 'gradient',
+      params: {
+        levels: [
+          { cols: 4, rows: 5, palette: 'sunset', pinned: 'corners' },
+          { cols: 5, rows: 6, palette: 'garland', pinned: 'lattice' },
+          { cols: 6, rows: 7, palette: 'frost', pinned: 'border' },
+        ],
+      },
+    },
+    // ЧЕРНОВИК: награда за 22 декабря не утверждена.
+    reward: { kind: 'coupon', title: 'Рисуем вместе', note: 'Вечер с красками: рисуем друг друга или зимний домик — Гоша не подглядывает.' },
   },
   {
     date: '2026-12-31',

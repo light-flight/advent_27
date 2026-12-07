@@ -1462,3 +1462,45 @@ body:has(.game) .sound-toggle {
   color: var(--snow);
   background: var(--red);
 }
+
+/* ---------- Игра «Витраж» ---------- */
+.grad-level {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  text-shadow: 0 2px 0 var(--ink);
+}
+
+.grad-step {
+  font-size: 14px;
+  color: #b9c6e6;
+}
+
+.grad-title {
+  font-family: var(--font-head);
+  font-weight: normal;
+  font-size: 18px;
+  line-height: 1.15;
+  color: var(--gold);
+}
+
+.game-gradient .game-banner {
+  top: auto;
+  bottom: calc(26px + var(--safe-bottom));
+}
+
+.game-gradient .game-msg.low {
+  align-items: flex-end;
+  padding-bottom: calc(16px + var(--safe-bottom));
+  background: none;
+}
+
+.game-gradient .game-msg.low .pixel-card {
+  padding: 14px 18px 18px 14px;
+}
+
+.game-gradient .game-msg.low p {
+  margin-bottom: 12px;
+  font-size: 17px;
+}

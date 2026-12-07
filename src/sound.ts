@@ -452,6 +452,40 @@ export const sfx = {
     }
   },
 
+  /** «Витраж»: взяли стёклышко — тонкий стеклянный «дзынь». */
+  glassPick() {
+    const f = 2400 + Math.random() * 200;
+    tone({ f, dur: 0.12, vol: 0.03, type: 'sine', attack: 0.001 });
+    tone({ f: f * 1.5, dur: 0.07, vol: 0.012, type: 'sine', attack: 0.001 });
+  },
+
+  /** Стёклышки поменялись местами — шорох и два стеклянных касания. */
+  glassSwap() {
+    noise({ dur: 0.16, vol: 0.025, filter: 'bandpass', f: 3000, to: 6000, q: 1.4, attack: 0.03 });
+    tone({ f: 1760, dur: 0.1, vol: 0.025, type: 'sine', at: 0.17, attack: 0.001 });
+    tone({ f: 2217, dur: 0.12, vol: 0.022, type: 'sine', at: 0.21, attack: 0.001 });
+  },
+
+  /** Стёклышко встало на место; k — какая доля уже на местах (0…1): чем больше, тем выше нота. */
+  glassRight(k: number) {
+    const scale = [1047, 1175, 1319, 1568, 1760, 2093, 2349, 2637];
+    const f = scale[Math.min(scale.length - 1, Math.floor(k * scale.length))];
+    tone({ f, dur: 0.4, vol: 0.045, type: 'sine', at: 0.2, attack: 0.002 });
+    tone({ f: f * 2, dur: 0.25, vol: 0.015, type: 'sine', at: 0.24, attack: 0.002 });
+    tone({ f: f * 2.76, dur: 0.1, vol: 0.008, type: 'sine', at: 0.2, attack: 0.001 });
+  },
+
+  /** Витраж собран и загорается — перелив колокольчиков вверх с мерцанием. */
+  glassShine() {
+    [1047, 1319, 1568, 2093, 2637, 3136].forEach((f, i) => {
+      tone({ f, dur: 0.6, vol: 0.04, type: 'sine', at: i * 0.07, attack: 0.003 });
+      tone({ f: f * 2.76, dur: 0.15, vol: 0.008, type: 'sine', at: i * 0.07, attack: 0.001 });
+    });
+    tone({ f: 523, dur: 1.4, vol: 0.05, type: 'triangle', at: 0.05, attack: 0.05 });
+    tone({ f: 784, dur: 1.4, vol: 0.03, type: 'triangle', at: 0.05, attack: 0.05 });
+    noise({ dur: 1.2, vol: 0.016, at: 0.1, filter: 'bandpass', f: 7000, to: 11000, q: 2, attack: 0.15 });
+  },
+
   /** Проиграли — грустные три ноты вниз. */
   lose() {
     [N.G5, N.E5].forEach((f, i) => tone({ f, dur: 0.22, vol: 0.06, at: i * 0.26 }));
