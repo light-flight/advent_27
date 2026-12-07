@@ -1532,3 +1532,80 @@ body:has(.game) .sound-toggle {
   margin-bottom: 12px;
   font-size: 17px;
 }
+
+/* ---------- Игра «Снежная банка» ---------- */
+.mg-next {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-shadow: 0 2px 0 var(--ink);
+}
+
+.mg-next-label {
+  font-size: 15px;
+  color: #b9c6e6;
+}
+
+.mg-next {
+  transition: opacity 0.3s;
+}
+
+.mg-end .mg-next {
+  opacity: 0;
+}
+
+.mg-next-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 40px;
+}
+
+.mg-next img {
+  display: block;
+  flex: none;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.35));
+}
+
+.mg-next img.pop {
+  animation: mg-pop 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+@keyframes mg-pop {
+  0% {
+    transform: scale(0.4);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.mg-safe {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: var(--safe-bottom);
+  pointer-events: none;
+}
+
+.game-merge .game-banner {
+  top: auto;
+}
+
+.game-merge .game-msg.low {
+  align-items: flex-end;
+  padding-bottom: calc(16px + var(--safe-bottom));
+  background: none;
+}
+
+.game-merge .game-msg.low .pixel-card {
+  padding: 14px 18px 18px 14px;
+}
+
+.game-merge .game-msg.low p {
+  margin-bottom: 12px;
+  font-size: 17px;
+}
