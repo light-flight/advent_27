@@ -509,6 +509,39 @@ export const sfx = {
     noise({ dur: 1.2, vol: 0.016, at: 0.1, filter: 'bandpass', f: 7000, to: 11000, q: 2, attack: 0.15 });
   },
 
+  /** «Снежная банка»: предмет отпустили — короткий «фьють» вниз. */
+  jarDrop() {
+    noise({ dur: 0.12, vol: 0.03, filter: 'bandpass', f: 3200, to: 1400, q: 1.3, attack: 0.01 });
+    tone({ f: 900, to: 520, dur: 0.08, vol: 0.018, type: 'sine', attack: 0.004 });
+  },
+
+  /** Предмет стукнулся о дно или соседа: size 0…1 — чем крупнее, тем ниже; v 0…1 — сила удара. */
+  jarLand(size: number, v: number) {
+    const f = 340 - size * 220;
+    tone({ f, to: f * 0.7, dur: 0.07 + size * 0.06, vol: 0.05 * v, type: 'triangle', attack: 0.001 });
+    noise({ dur: 0.05 + size * 0.04, vol: 0.03 * v, filter: 'lowpass', f: 1800 - size * 900, attack: 0.001 });
+  },
+
+  /** Два одинаковых слиплись в предмет уровня lvl (1…7): мягкий «пуф» и звон, выше с каждым уровнем. */
+  jarMerge(lvl: number) {
+    const scale = [784, 880, 988, 1175, 1319, 1568, 1760, 2093];
+    const f = scale[Math.min(lvl, scale.length - 1)];
+    noise({ dur: 0.18, vol: 0.06, filter: 'lowpass', f: 2600, to: 500, attack: 0.002 });
+    tone({ f: f / 4, to: f / 8, dur: 0.12, vol: 0.06, type: 'triangle', attack: 0.002 });
+    tone({ f, dur: 0.35, vol: 0.04, type: 'sine', at: 0.03, attack: 0.002 });
+    tone({ f: f * 1.5, dur: 0.28, vol: 0.022, type: 'sine', at: 0.08, attack: 0.002 });
+    tone({ f: f * 2.76, dur: 0.1, vol: 0.008, type: 'sine', at: 0.03, attack: 0.001 });
+    // колокольчик звенит по-настоящему, ёлка и подарок — с перезвоном
+    if (lvl === 4) sfx.handbell(f / 2, 0.7);
+    if (lvl >= 5) [1.26, 1.5, 2].forEach((m, i) => tone({ f: f * m, dur: 0.4, vol: 0.025, type: 'sine', at: 0.12 + i * 0.06, attack: 0.002 }));
+  },
+
+  /** Банка вот-вот переполнится — тревожное «тик». */
+  jarWarn() {
+    tone({ f: 1480, dur: 0.06, vol: 0.035, type: 'square', attack: 0.001 });
+    tone({ f: 740, dur: 0.06, vol: 0.02, type: 'triangle', attack: 0.001 });
+  },
+
   /** Проиграли — грустные три ноты вниз. */
   lose() {
     [N.G5, N.E5].forEach((f, i) => tone({ f, dur: 0.22, vol: 0.06, at: i * 0.26 }));

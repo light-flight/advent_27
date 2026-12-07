@@ -9,6 +9,7 @@ import type { MemoryParams } from './games/memory';
 import type { MelodyParams } from './games/melody';
 import type { KlondikeParams } from './games/klondike';
 import type { GradientParams } from './games/gradient';
+import type { MergeParams } from './games/merge';
 
 export type ResidentId = 'snegir' | 'bear';
 
@@ -35,7 +36,9 @@ export type Check =
   /** Пасьянс «Косынка»: seed — номер раздачи из SOLVABLE_SEEDS (games/klondikeRules.ts); без него — случайная решаемая. */
   | { type: 'game'; game: 'klondike'; params: KlondikeParams }
   /** Витражи-уровни по порядку: размер поля cols×rows, палитра из PALETTES (games/gradient.ts) или своя, какие стёклышки закреплены. */
-  | { type: 'game'; game: 'gradient'; params: GradientParams };
+  | { type: 'game'; game: 'gradient'; params: GradientParams }
+  /** «Снежная банка»: по желанию — размер банки width×height в арт-пикселях (по умолчанию 100×146). */
+  | { type: 'game'; game: 'merge'; params: MergeParams };
 
 export type Reward =
   | { kind: 'coupon'; title: string; note?: string }
@@ -173,6 +176,20 @@ export const DAYS: Day[] = [
     },
     // ЧЕРНОВИК: награда за 22 декабря не утверждена.
     reward: { kind: 'coupon', title: 'Рисуем вместе', note: 'Вечер с красками: рисуем друг друга или зимний домик — Гоша не подглядывает.' },
+  },
+  {
+    date: '2026-12-23',
+    // ЧЕРНОВИК: житель-заглушка, пока не выбрали, кто живёт в этом окошке.
+    resident: 'snegir',
+    // ЧЕРНОВИК: текст реплики ещё не утверждён.
+    line: 'Чик-чирик! Я нашёл волшебную банку: бросишь в неё две одинаковые снежинки — и они слипаются в снежок! А из снежков выходит варежка, и так до самого снеговика. Слепишь мне снеговика прямо в банке?',
+    doneLine: 'Чик-чирик! Снеговик в банке машет веточкой — красота! Насыпем ещё одну банку?',
+    action: 'Слеплю!',
+    replay: { action: 'Ещё банку' },
+    // банка 100×146: в симуляции (scripts/merge-sim.ts) снеговика собирают 9 из 10, примерно за 1,5–2 минуты
+    check: { type: 'game', game: 'merge', params: {} },
+    // ЧЕРНОВИК: награда за 23 декабря не утверждена.
+    reward: { kind: 'coupon', title: 'Лепим снеговика', note: 'Идём во двор и лепим настоящего снеговика вдвоём — с морковкой и шарфом.' },
   },
   {
     date: '2026-12-31',
