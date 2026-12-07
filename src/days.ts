@@ -4,6 +4,7 @@ import type { Match3Params } from './games/match3';
 import type { MosquitoParams } from './games/mosquito';
 import type { SledParams } from './games/sled';
 import type { VoiceSleighParams } from './games/voiceSleigh';
+import type { TiltMazeParams } from './games/tiltMaze';
 
 export type ResidentId = 'snegir' | 'bear';
 
@@ -20,7 +21,9 @@ export type Check =
   /** Поле rows×cols, сколько цветов кристаллов, по сколько собрать каждого и за сколько ходов. */
   | { type: 'game'; game: 'match3'; params: Match3Params }
   /** Сколько секунд лететь и сколько столкновений сани выдержат. */
-  | { type: 'game'; game: 'voiceSleigh'; params: VoiceSleighParams };
+  | { type: 'game'; game: 'voiceSleigh'; params: VoiceSleighParams }
+  /** Какой лабиринт, сколько звёздочек собрать, по желанию — лимит времени в секундах. */
+  | { type: 'game'; game: 'tiltMaze'; params: TiltMazeParams };
 
 export type Reward =
   | { kind: 'coupon'; title: string; note?: string }
@@ -79,6 +82,19 @@ export const DAYS: Day[] = [
     check: { type: 'game', game: 'match3', params: { rows: 8, cols: 7, colors: 5, goal: 18, moves: 20 } },
     // ЧЕРНОВИК
     reward: { kind: 'coupon', title: 'Какао с зефирками', note: 'Большая кружка какао с зефирками от Гоши — в любой вечер.' },
+  },
+  {
+    date: '2026-12-18',
+    // ЧЕРНОВИК: житель-заглушка, пока не выбрали, кто живёт в этом окошке.
+    resident: 'snegir',
+    // ЧЕРНОВИК: текст реплики ещё не утверждён.
+    line: 'Чик-чирик! Я слепил снежок, а он укатился в заснеженный лабиринт! Наклоняй телефон — и снежок покатится. Собери по пути звёздочки и докати его до тёплого домика.',
+    doneLine: 'Снежок дома и греется у печки! Спасибо! Хочешь прокатить его по лабиринту ещё раз?',
+    action: 'Покатили!',
+    replay: { action: 'Ещё разок!' },
+    check: { type: 'game', game: 'tiltMaze', params: { level: 'first', stars: 5 } },
+    // ЧЕРНОВИК: награда за 18 декабря не утверждена.
+    reward: { kind: 'coupon', title: 'Какао-вечер', note: 'Гоша варит какао с зефирками, а фильм выбираешь ты.' },
   },
   {
     date: '2026-12-31',
