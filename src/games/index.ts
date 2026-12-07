@@ -9,6 +9,7 @@ import { playTiltMaze } from './tiltMaze';
 import { playMemory } from './memory';
 import { playMelody } from './melody';
 import { playKlondike } from './klondike';
+import { playGradient } from './gradient';
 
 /** replay — повторная игра по уже пройденному дню: награды в конце не будет. */
 export function playGame(app: Application, check: Check, replay = false): Promise<boolean> {
@@ -29,5 +30,7 @@ export function playGame(app: Application, check: Check, replay = false): Promis
       return playMelody(app, check.params, replay);
     case 'klondike':
       return playKlondike(app, check.params, replay);
+    case 'gradient':
+      return playGradient(app, check.params, replay);
   }
 }
