@@ -5,6 +5,7 @@ import type { MosquitoParams } from './games/mosquito';
 import type { SledParams } from './games/sled';
 import type { VoiceSleighParams } from './games/voiceSleigh';
 import type { TiltMazeParams } from './games/tiltMaze';
+import type { MemoryParams } from './games/memory';
 
 export type ResidentId = 'snegir' | 'bear';
 
@@ -23,7 +24,9 @@ export type Check =
   /** Сколько секунд лететь и сколько столкновений сани выдержат. */
   | { type: 'game'; game: 'voiceSleigh'; params: VoiceSleighParams }
   /** Какой лабиринт, сколько звёздочек собрать, по желанию — лимит времени в секундах. */
-  | { type: 'game'; game: 'tiltMaze'; params: TiltMazeParams };
+  | { type: 'game'; game: 'tiltMaze'; params: TiltMazeParams }
+  /** Сколько пар (2–8), карточек в ряду (по умолчанию 4), по желанию — лимит ходов. */
+  | { type: 'game'; game: 'memory'; params: MemoryParams };
 
 export type Reward =
   | { kind: 'coupon'; title: string; note?: string }
@@ -95,6 +98,20 @@ export const DAYS: Day[] = [
     check: { type: 'game', game: 'tiltMaze', params: { level: 'first', stars: 5 } },
     // ЧЕРНОВИК: награда за 18 декабря не утверждена.
     reward: { kind: 'coupon', title: 'Какао-вечер', note: 'Гоша варит какао с зефирками, а фильм выбираешь ты.' },
+  },
+  {
+    date: '2026-12-19',
+    // ЧЕРНОВИК: житель-заглушка, пока не выбрали, кто живёт в этом окошке.
+    resident: 'snegir',
+    // ЧЕРНОВИК: текст реплики ещё не утверждён.
+    line: 'Чик-чирик! Я разбирал коробку с ёлочными игрушками, а они перепутались и спрятались под снежные карточки. Каждой игрушки по две — поможешь найти все пары?',
+    doneLine: 'Чик-чирик! Все игрушки нашлись и висят на ёлке. Перемешать карточки и сыграть ещё?',
+    action: 'Найду!',
+    replay: { action: 'Ещё разок!' },
+    // 8 пар, поле 4×4, без лимита ходов
+    check: { type: 'game', game: 'memory', params: { pairs: 8 } },
+    // ЧЕРНОВИК: награда за 19 декабря не утверждена.
+    reward: { kind: 'coupon', title: 'Вечер настолок', note: 'Гоша достаёт настолки, ты выбираешь, во что играем.' },
   },
   {
     date: '2026-12-31',
