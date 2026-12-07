@@ -509,6 +509,40 @@ export const sfx = {
     noise({ dur: 1.2, vol: 0.016, at: 0.1, filter: 'bandpass', f: 7000, to: 11000, q: 2, attack: 0.15 });
   },
 
+  /**
+   * «Угадай слово»: плитка перевернулась. Шорох переворота и нота: буква на месте — звонкий колокольчик
+   * (с каждой плиткой выше), есть в слове — мягкий «динь», нет — глухой деревянный «тук».
+   */
+  wordTile(mark: 'hit' | 'near' | 'miss', i = 0) {
+    noise({ dur: 0.06, vol: 0.025, filter: 'bandpass', f: 2200, to: 4200, q: 1.2, attack: 0.008 });
+    if (mark === 'hit') {
+      const f = [1047, 1175, 1319, 1568, 1760][Math.min(i, 4)];
+      tone({ f, dur: 0.45, vol: 0.05, type: 'sine', attack: 0.002 });
+      tone({ f: f * 2.76, dur: 0.12, vol: 0.012, type: 'sine', attack: 0.001 });
+    } else if (mark === 'near') {
+      const f = [784, 880, 988, 1047, 1175][Math.min(i, 4)];
+      tone({ f, dur: 0.28, vol: 0.045, type: 'triangle', attack: 0.003 });
+    } else {
+      tone({ f: 240, to: 180, dur: 0.07, vol: 0.08, type: 'triangle', attack: 0.001 });
+      noise({ dur: 0.03, vol: 0.03, filter: 'bandpass', f: 900, q: 3, attack: 0.001 });
+    }
+  },
+
+  /** Слово угадано — колокольчики вверх и звон бубенцов. */
+  wordSolved() {
+    [1047, 1319, 1568, 2093].forEach((f, i) => {
+      tone({ f, dur: 0.5, vol: 0.045, type: 'sine', at: 0.05 + i * 0.09, attack: 0.002 });
+      tone({ f: f * 2.76, dur: 0.12, vol: 0.01, type: 'sine', at: 0.05 + i * 0.09, attack: 0.001 });
+    });
+    tone({ f: 523, dur: 0.9, vol: 0.05, type: 'triangle', at: 0.05, attack: 0.02 });
+    for (let i = 0; i < 6; i++) noise({ dur: 0.04, vol: 0.02, at: 0.4 + i * 0.07, filter: 'highpass', f: 6000 + Math.random() * 2500 });
+  },
+
+  /** Поле сдуло снежным вихрем перед новым словом. */
+  wordClear() {
+    noise({ dur: 0.5, vol: 0.05, filter: 'bandpass', f: 900, to: 5000, q: 0.9, attack: 0.12 });
+  },
+
   /** Проиграли — грустные три ноты вниз. */
   lose() {
     [N.G5, N.E5].forEach((f, i) => tone({ f, dur: 0.22, vol: 0.06, at: i * 0.26 }));

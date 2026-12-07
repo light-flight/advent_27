@@ -1532,3 +1532,428 @@ body:has(.game) .sound-toggle {
   margin-bottom: 12px;
   font-size: 17px;
 }
+
+/* ---------- Игра «Угадай слово» ---------- */
+.wd-level {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-shadow: 0 2px 0 var(--ink);
+}
+
+.wd-step {
+  font-family: var(--font-head);
+  font-size: 18px;
+  line-height: 1.1;
+  color: var(--gold);
+}
+
+.wd-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.wd-dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  background: rgba(10, 16, 48, 0.7);
+  box-shadow: 0 0 0 2px rgba(185, 198, 230, 0.4);
+}
+
+.wd-dot img {
+  width: 14px;
+  image-rendering: pixelated;
+  opacity: 0;
+}
+
+.wd-dot.now {
+  box-shadow: 0 0 0 2px var(--gold);
+}
+
+.wd-dot.done {
+  background: #3f9b55;
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 0 8px 2px rgba(123, 224, 143, 0.5);
+}
+
+.wd-dot.done img {
+  opacity: 1;
+}
+
+.wd-dot.lit {
+  animation: wd-pop 0.4s ease-out;
+}
+
+/* Поле: шесть рядов по пять плиток, размер плитки считает игра (--tile) */
+.wd-main {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.wd-board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap, 8px);
+}
+
+.wd-row {
+  display: flex;
+  gap: var(--gap, 8px);
+}
+
+.wd-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tile, 56px);
+  height: var(--tile, 56px);
+  font-family: var(--font-head);
+  font-size: calc(var(--tile, 56px) * 0.54);
+  line-height: 1;
+  color: var(--ink);
+  background: rgba(10, 16, 48, 0.62);
+  box-shadow:
+    0 0 0 3px rgba(185, 198, 230, 0.32),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.28),
+    inset 0 3px 0 rgba(185, 198, 230, 0.1);
+}
+
+.wd-letter {
+  transform: translateY(4%);
+}
+
+.wd-tile.cursor {
+  animation: wd-blink 1s steps(2, jump-none) infinite;
+}
+
+.wd-tile.filled {
+  background: var(--paper);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    inset -4px -4px 0 #e6d6ae,
+    0 4px 0 3px rgba(0, 0, 0, 0.3);
+}
+
+.wd-tile.hit {
+  color: #fff;
+  text-shadow: 0 3px 0 #1d4d2a;
+  background: #3f9b55;
+  box-shadow:
+    0 0 0 3px var(--ink),
+    inset -4px -4px 0 #2b7440,
+    inset 4px 4px 0 #6cc77f,
+    0 4px 0 3px rgba(0, 0, 0, 0.3);
+}
+
+/* Снежная шапочка на угаданной букве */
+.wd-tile.hit::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: -3px;
+  right: -3px;
+  height: max(12px, calc(var(--tile, 56px) * 0.32));
+  background: linear-gradient(#ffffff 0 50%, #e3ebfb 50%);
+  clip-path: polygon(
+    0 0, 100% 0, 100% 45%, 93% 45%, 93% 70%, 86% 70%, 86% 45%, 68% 45%, 68% 100%, 57% 100%, 57% 45%,
+    38% 45%, 38% 65%, 30% 65%, 30% 45%, 16% 45%, 16% 85%, 7% 85%, 7% 45%, 0 45%
+  );
+}
+
+.wd-tile.near {
+  color: var(--ink);
+  background: var(--gold);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    inset -4px -4px 0 #c8922a,
+    inset 4px 4px 0 #fff0b0,
+    0 4px 0 3px rgba(0, 0, 0, 0.3);
+}
+
+.wd-tile.miss {
+  color: #9aa6c8;
+  background: #343c62;
+  box-shadow:
+    0 0 0 3px var(--ink),
+    inset -4px -4px 0 #262c4c,
+    inset 4px 4px 0 #46507e,
+    0 4px 0 3px rgba(0, 0, 0, 0.3);
+}
+
+.wd-tile.in {
+  animation: wd-in 0.32s ease-out backwards;
+}
+
+.wd-tile.pop {
+  animation: wd-pop 0.13s ease-out;
+}
+
+.wd-tile.flip {
+  animation: wd-flip 0.5s ease-in-out;
+}
+
+.wd-tile.jump {
+  animation: wd-jump 0.7s ease-out calc(var(--i) * 90ms) both;
+}
+
+.wd-tile.out {
+  animation: wd-out 0.36s ease-in forwards;
+}
+
+@keyframes wd-blink {
+  0% {
+    box-shadow:
+      0 0 0 3px var(--gold),
+      0 0 10px 3px rgba(255, 210, 87, 0.35),
+      inset 0 -4px 0 rgba(0, 0, 0, 0.28);
+  }
+  100% {
+    box-shadow:
+      0 0 0 3px rgba(255, 210, 87, 0.45),
+      inset 0 -4px 0 rgba(0, 0, 0, 0.28);
+  }
+}
+
+@keyframes wd-pop {
+  40% {
+    transform: scale(1.13);
+  }
+}
+
+@keyframes wd-flip {
+  0% {
+    transform: perspective(400px) rotateX(0);
+  }
+  50% {
+    transform: perspective(400px) rotateX(90deg);
+  }
+  100% {
+    transform: perspective(400px) rotateX(0);
+  }
+}
+
+@keyframes wd-jump {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-38%) scale(1.06);
+  }
+  55% {
+    transform: translateY(4%) scale(1.04, 0.94);
+  }
+  75% {
+    transform: translateY(-8%);
+  }
+}
+
+@keyframes wd-out {
+  to {
+    opacity: 0;
+    transform: translateY(-30%) rotate(14deg) scale(0.3);
+  }
+}
+
+@keyframes wd-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+/* Своя клавиатура: системную не вызываем */
+.wd-kb {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px 4px calc(8px + var(--safe-bottom));
+  background: linear-gradient(rgba(5, 8, 32, 0), rgba(5, 8, 32, 0.72) 14px);
+  touch-action: none;
+}
+
+.wd-kb-row {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  max-width: 520px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.wd-kb-gap {
+  flex: 0.5 1 0;
+}
+
+.wd-key {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: var(--key-h, 50px);
+  padding-top: 2px;
+  font-family: var(--font-head);
+  font-size: 18px;
+  color: var(--ink);
+  background: #dfe5f5;
+  box-shadow:
+    inset 0 0 0 2px var(--ink),
+    inset -4px -5px 0 #9aa6c4,
+    inset 4px 4px 0 #ffffff;
+  cursor: pointer;
+}
+
+.wd-key.wide {
+  flex: 1.5 1 0;
+  background: #b9c6e6;
+  box-shadow:
+    inset 0 0 0 2px var(--ink),
+    inset -4px -5px 0 #8190b6,
+    inset 4px 4px 0 #e6ecfb;
+}
+
+.wd-key.enter {
+  background: var(--gold);
+  box-shadow:
+    inset 0 0 0 2px var(--ink),
+    inset -4px -5px 0 #c8922a,
+    inset 4px 4px 0 #fff0b0;
+}
+
+.wd-key img {
+  width: 27px;
+  max-width: 80%;
+  image-rendering: pixelated;
+}
+
+.wd-key.hit {
+  color: #fff;
+  text-shadow: 0 2px 0 #1d4d2a;
+  background: #3f9b55;
+  box-shadow:
+    inset 0 0 0 2px var(--ink),
+    inset -4px -5px 0 #2b7440,
+    inset 4px 4px 0 #6cc77f;
+}
+
+.wd-key.near {
+  background: var(--gold);
+  box-shadow:
+    inset 0 0 0 2px var(--ink),
+    inset -4px -5px 0 #c8922a,
+    inset 4px 4px 0 #fff0b0;
+}
+
+.wd-key.miss {
+  color: #7d88ad;
+  background: #343c62;
+  box-shadow:
+    inset 0 0 0 2px var(--ink),
+    inset -4px -5px 0 #262c4c,
+    inset 4px 4px 0 #46507e;
+}
+
+.wd-key.lit {
+  animation: wd-pop 0.3s ease-out;
+}
+
+.wd-key.press {
+  transform: translateY(2px);
+  filter: brightness(0.85);
+}
+
+/* Праздничные брызги поверх плиток */
+.wd-fx {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.wd-bit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  image-rendering: pixelated;
+  will-change: transform, opacity;
+}
+
+.wd-confetti {
+  box-shadow: 0 0 0 1px rgba(26, 22, 38, 0.35);
+}
+
+.game-wordle .game-banner {
+  top: calc(64px + var(--safe-top));
+}
+
+.game-wordle .game-msg.low {
+  align-items: flex-end;
+  padding: 0 10px calc(12px + var(--safe-bottom));
+  background: none;
+}
+
+.game-wordle .game-msg.low .pixel-card {
+  padding: 16px 18px 18px 14px;
+}
+
+.game-wordle .game-msg.low p {
+  margin-bottom: 14px;
+  font-size: 18px;
+}
+
+/* Подсказка цветов в начале */
+.wd-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 20px;
+  text-align: left;
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.wd-legend-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.wd-legend .wd-tile,
+.wd-answer .wd-tile {
+  --tile: 34px;
+  flex: none;
+}
+
+/* Загаданное слово в карточке после неудачи */
+.wd-answer {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+
+.wd-answer .wd-tile {
+  --tile: 48px;
+  animation: wd-reveal 0.5s ease-out backwards;
+}
+
+@keyframes wd-reveal {
+  from {
+    transform: perspective(400px) rotateX(90deg);
+  }
+}
