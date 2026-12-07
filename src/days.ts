@@ -2,6 +2,7 @@
 import type { DateKey } from './calendar';
 import type { MosquitoParams } from './games/mosquito';
 import type { SledParams } from './games/sled';
+import type { VoiceSleighParams } from './games/voiceSleigh';
 
 export type ResidentId = 'snegir' | 'bear';
 
@@ -14,7 +15,9 @@ export type Check =
   /** Длина трассы в пикселях (≈ 75 px в секунду) и количество жизней. */
   | { type: 'game'; game: 'sled'; params: SledParams }
   /** Сколько секунд длится ночь и сколько укусов медвежонок стерпит. */
-  | { type: 'game'; game: 'mosquito'; params: MosquitoParams };
+  | { type: 'game'; game: 'mosquito'; params: MosquitoParams }
+  /** Сколько секунд лететь и сколько столкновений сани выдержат. */
+  | { type: 'game'; game: 'voiceSleigh'; params: VoiceSleighParams };
 
 export type Reward =
   | { kind: 'coupon'; title: string; note?: string }
@@ -59,6 +62,19 @@ export const DAYS: Day[] = [
     replay: { action: 'Ещё ночку' },
     check: { type: 'game', game: 'mosquito', params: { duration: 45, lives: 3 } },
     reward: { kind: 'coupon', title: 'Массаж 30 минут', note: 'Полчаса массажа от Гоши — в любой вечер, когда скажешь.' },
+  },
+  {
+    date: '2026-12-31',
+    // ЧЕРНОВИК: снегирь — заглушка, здесь будет Дед Мороз.
+    resident: 'snegir',
+    // ЧЕРНОВИК: текст реплики ещё не утверждён.
+    line: 'Чик-чирик! Дед Мороз опаздывает — до Нового года считанные часы, а сани без голоса не летят! Кричи погромче, чтобы они поднялись над тучами, ёлками и трубами. Только не молчи!',
+    doneLine: 'Чик-чирик! Все подарки на месте, Дед Мороз передаёт тебе «Хо-хо-хо!». Полетаем ещё?',
+    action: 'Полетели!',
+    replay: { action: 'Ещё полёт' },
+    check: { type: 'game', game: 'voiceSleigh', params: { duration: 60, lives: 3 } },
+    // ЧЕРНОВИК: награда за 31 декабря не утверждена.
+    reward: { kind: 'coupon', title: 'Новогодний поцелуй', note: 'Ровно в полночь — самый первый поцелуй в новом году.' },
   },
 ];
 

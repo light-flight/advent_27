@@ -288,6 +288,32 @@ export const sfx = {
     noise({ dur: 1.8, vol: 0.014, at: star, filter: 'bandpass', f: 7000, to: 11000, q: 2, attack: 0.15 });
   },
 
+  /** Бубенцы на упряжке: несколько колокольчиков вразнобой. v — сила тряски 0..1. */
+  jingle(v = 1) {
+    for (let i = 0; i < 3; i++) {
+      const base = 2300 + Math.random() * 900;
+      const at = i * 0.04 + Math.random() * 0.03;
+      const k = (0.5 + v * 0.5) * (1 - i * 0.2);
+      tone({ f: base, dur: 0.18, vol: 0.018 * k, type: 'sine', at, attack: 0.001 });
+      tone({ f: base * 1.47, dur: 0.1, vol: 0.01 * k, type: 'sine', at, attack: 0.001 });
+      noise({ dur: 0.02, vol: 0.012 * k, at, filter: 'highpass', f: 6500 });
+    }
+  },
+
+  /** Ворона каркает: два хриплых «кар». */
+  caw() {
+    for (const at of [0, 0.22]) {
+      tone({ f: 520, to: 360, dur: 0.16, vol: 0.05, type: 'sawtooth', at, attack: 0.01 });
+      noise({ dur: 0.15, vol: 0.05, at, filter: 'bandpass', f: 1300, to: 900, q: 2, attack: 0.01 });
+    }
+  },
+
+  /** Сани врезались в тучу или ёлку — мягкий снежный «пуф». */
+  poof() {
+    noise({ dur: 0.35, vol: 0.22, filter: 'lowpass', f: 2400, to: 300, attack: 0.002 });
+    tone({ f: 180, to: 60, dur: 0.25, vol: 0.25, type: 'triangle' });
+  },
+
   /** Проиграли — грустные три ноты вниз. */
   lose() {
     [N.G5, N.E5].forEach((f, i) => tone({ f, dur: 0.22, vol: 0.06, at: i * 0.26 }));
