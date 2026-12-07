@@ -234,6 +234,31 @@ export const sfx = {
     tone({ f: N.C5, dur: 0.7, vol: 0.1, at: 0.44, type: 'triangle' });
   },
 
+  /** Лабиринт: снежок ткнулся в сугроб — хруст снега. k — сила удара 0..1. */
+  crunch(k = 0.5) {
+    const v = 0.04 + k * 0.18;
+    noise({ dur: 0.08, vol: v, filter: 'bandpass', f: 1300 + Math.random() * 500, q: 0.9, attack: 0.002 });
+    noise({ dur: 0.05, vol: v * 0.7, at: 0.035, filter: 'bandpass', f: 2600 + Math.random() * 600, q: 1.2, attack: 0.002 });
+    noise({ dur: 0.04, vol: v * 0.5, at: 0.07, filter: 'bandpass', f: 1900, q: 1.2, attack: 0.002 });
+    tone({ f: 110, to: 60, dur: 0.09, vol: v * 0.6, type: 'triangle', attack: 0.002 });
+  },
+
+  /** Лабиринт: подобрали звёздочку — звон, каждая следующая выше. */
+  starChime(i = 0) {
+    const notes = [N.C6, 1175, N.E6, N.G6, 1760, N.C7, 2349, 2637];
+    const f = notes[Math.min(i, notes.length - 1)];
+    tone({ f, dur: 0.55, vol: 0.06, type: 'sine', attack: 0.002 });
+    tone({ f: f * 1.5, dur: 0.45, vol: 0.035, type: 'sine', at: 0.06, attack: 0.002 });
+    tone({ f: f * 2, dur: 0.35, vol: 0.03, type: 'sine', at: 0.12, attack: 0.002 });
+    tone({ f: f * 4.2, dur: 0.12, vol: 0.008, type: 'sine', attack: 0.001 });
+  },
+
+  /** Лабиринт: дверь домика заперта — глухой стук и «бум-бум» вниз. */
+  locked() {
+    tone({ f: 330, to: 300, dur: 0.12, vol: 0.06, type: 'square' });
+    tone({ f: 247, to: 220, dur: 0.18, vol: 0.06, type: 'square', at: 0.13 });
+  },
+
   /** Прихлопнули комара — сочный «шлёп» ладошкой. */
   slap() {
     noise({ dur: 0.05, vol: 0.4, filter: 'bandpass', f: 1800, q: 0.7, attack: 0.001 });
@@ -335,6 +360,56 @@ export function sledHiss(): { set(level: number, speed: number): void; stop(): v
       gain.gain.setTargetAtTime(0, c.currentTime, 0.03);
       src.stop(c.currentTime + 0.2);
       lfo.stop(c.currentTime + 0.2);
+    },
+  };
+}
+
+/**
+ * Лабиринт: снежок катится по снегу — мелкий хруст из коротких щелчков.
+ * set() каждый кадр: speed 0..1 — громче и чаще на скорости, тишина, когда стоит.
+ */
+export function snowRoll(): { set(speed: number): void; stop(): void } {
+  const c = audio();
+  if (!c) return { set() {}, stop() {} };
+  // секунда «хруста»: шум, который то и дело вспыхивает и быстро гаснет
+  const buf = c.createBuffer(1, c.sampleRate, c.sampleRate);
+  const d = buf.getChannelData(0);
+  let amp = 0;
+  let next = 0;
+  for (let i = 0; i < d.length; i++) {
+    if (i >= next) {
+      amp = 0.35 + Math.random() * 0.65;
+      next = i + Math.floor(c.sampleRate * (0.01 + Math.random() * 0.035));
+    }
+    amp *= 0.9982;
+    d[i] = (Math.random() * 2 - 1) * amp;
+  }
+  const src = c.createBufferSource();
+  src.buffer = buf;
+  src.loop = true;
+  const band = c.createBiquadFilter();
+  band.type = 'bandpass';
+  band.frequency.value = 1100;
+  band.Q.value = 0.8;
+  const gain = c.createGain();
+  gain.gain.value = 0;
+  src.connect(band).connect(gain).connect(master);
+  src.start();
+  let stopped = false;
+  return {
+    set(speed) {
+      if (stopped) return;
+      const t = c.currentTime;
+      const k = Math.min(Math.max(speed, 0), 1);
+      gain.gain.setTargetAtTime(k > 0.03 ? 0.02 + k * 0.07 : 0, t, 0.06);
+      src.playbackRate.setTargetAtTime(0.6 + k * 0.9, t, 0.1);
+      band.frequency.setTargetAtTime(900 + k * 900, t, 0.1);
+    },
+    stop() {
+      if (stopped) return;
+      stopped = true;
+      gain.gain.setTargetAtTime(0, c.currentTime, 0.03);
+      src.stop(c.currentTime + 0.2);
     },
   };
 }

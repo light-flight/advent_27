@@ -774,6 +774,94 @@ button {
   line-height: 1.35;
 }
 
+/* ---------- Игра «Лабиринт со снежком» ---------- */
+.maze-stars {
+  display: flex;
+  gap: 3px;
+}
+
+.maze-stars img {
+  width: 24px;
+  image-rendering: pixelated;
+}
+
+.maze-stars img.got {
+  animation: maze-star-pop 0.45s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+@keyframes maze-star-pop {
+  0% {
+    transform: scale(0.4);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.maze-spacer {
+  flex: 1;
+}
+
+/* Подсказки в лабиринте — внизу, переносятся на две строки; когда снежок внизу — сверху */
+.game-maze .game-banner {
+  top: auto;
+  bottom: calc(22px + var(--safe-bottom));
+  width: max-content;
+  max-width: calc(100% - 48px);
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.game-maze .game-banner.at-top {
+  top: calc(64px + var(--safe-top));
+  bottom: auto;
+}
+
+.maze-time {
+  margin-left: 4px;
+}
+
+/* Запасное управление пальцем: кольцо там, где коснулась, и «шарик» за пальцем */
+.maze-joy {
+  position: absolute;
+  width: 92px;
+  height: 92px;
+  margin: -46px 0 0 -46px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px rgba(238, 243, 255, 0.5),
+    inset 0 0 0 2px rgba(5, 8, 32, 0.25);
+  background: rgba(238, 243, 255, 0.08);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+.maze-joy.show {
+  opacity: 1;
+}
+
+.maze-joy-knob {
+  position: absolute;
+  left: 30px;
+  top: 30px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(238, 243, 255, 0.55);
+  box-shadow: 0 0 0 2px rgba(26, 22, 38, 0.35);
+}
+
+/* Сколько снизу занимает «домашняя полоска» iPhone — игра меряет и не залезает под неё */
+.maze-safe-probe {
+  position: absolute;
+  bottom: 0;
+  height: var(--safe-bottom);
+  visibility: hidden;
+  pointer-events: none;
+}
+
 /* ---------- Игра «Комары» ---------- */
 /* Луна в начале полоски ночи, солнце в конце — обе по центру полоски по вертикали */
 .progress-night {

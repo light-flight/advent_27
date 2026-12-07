@@ -3,6 +3,7 @@ import type { Application } from 'pixi.js';
 import type { Check } from '../days';
 import { playMosquito } from './mosquito';
 import { playSled } from './sled';
+import { playTiltMaze } from './tiltMaze';
 
 /** replay — повторная игра по уже пройденному дню: награды в конце не будет. */
 export function playGame(app: Application, check: Check, replay = false): Promise<boolean> {
@@ -11,5 +12,7 @@ export function playGame(app: Application, check: Check, replay = false): Promis
       return playSled(app, check.params, replay);
     case 'mosquito':
       return playMosquito(app, check.params, replay);
+    case 'tiltMaze':
+      return playTiltMaze(app, check.params, replay);
   }
 }

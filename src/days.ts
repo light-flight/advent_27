@@ -2,6 +2,7 @@
 import type { DateKey } from './calendar';
 import type { MosquitoParams } from './games/mosquito';
 import type { SledParams } from './games/sled';
+import type { TiltMazeParams } from './games/tiltMaze';
 
 export type ResidentId = 'snegir' | 'bear';
 
@@ -14,7 +15,9 @@ export type Check =
   /** Длина трассы в пикселях (≈ 75 px в секунду) и количество жизней. */
   | { type: 'game'; game: 'sled'; params: SledParams }
   /** Сколько секунд длится ночь и сколько укусов медвежонок стерпит. */
-  | { type: 'game'; game: 'mosquito'; params: MosquitoParams };
+  | { type: 'game'; game: 'mosquito'; params: MosquitoParams }
+  /** Какой лабиринт, сколько звёздочек собрать, по желанию — лимит времени в секундах. */
+  | { type: 'game'; game: 'tiltMaze'; params: TiltMazeParams };
 
 export type Reward =
   | { kind: 'coupon'; title: string; note?: string }
@@ -59,6 +62,19 @@ export const DAYS: Day[] = [
     replay: { action: 'Ещё ночку' },
     check: { type: 'game', game: 'mosquito', params: { duration: 45, lives: 3 } },
     reward: { kind: 'coupon', title: 'Массаж 30 минут', note: 'Полчаса массажа от Гоши — в любой вечер, когда скажешь.' },
+  },
+  {
+    date: '2026-12-18',
+    // ЧЕРНОВИК: житель-заглушка, пока не выбрали, кто живёт в этом окошке.
+    resident: 'snegir',
+    // ЧЕРНОВИК: текст реплики ещё не утверждён.
+    line: 'Чик-чирик! Я слепил снежок, а он укатился в заснеженный лабиринт! Наклоняй телефон — и снежок покатится. Собери по пути звёздочки и докати его до тёплого домика.',
+    doneLine: 'Снежок дома и греется у печки! Спасибо! Хочешь прокатить его по лабиринту ещё раз?',
+    action: 'Покатили!',
+    replay: { action: 'Ещё разок!' },
+    check: { type: 'game', game: 'tiltMaze', params: { level: 'first', stars: 5 } },
+    // ЧЕРНОВИК: награда за 18 декабря не утверждена.
+    reward: { kind: 'coupon', title: 'Какао-вечер', note: 'Гоша варит какао с зефирками, а фильм выбираешь ты.' },
   },
 ];
 
