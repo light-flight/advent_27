@@ -452,6 +452,29 @@ export const sfx = {
     }
   },
 
+  /** «Косынка»: карта легла в домик — колокольчик; чем старше карта, тем выше нота, король — с перезвоном. */
+  cardHome(rank: number) {
+    const scale = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760, 2093, 2349, 2637];
+    const f = scale[Math.min(Math.max(rank, 1), 13) - 1];
+    noise({ dur: 0.04, vol: 0.035, filter: 'bandpass', f: 2400, q: 0.9, attack: 0.002 });
+    tone({ f, dur: 0.4, vol: 0.045, type: 'sine', at: 0.02, attack: 0.002 });
+    tone({ f: f * 2.76, dur: 0.12, vol: 0.01, type: 'sine', at: 0.02, attack: 0.001 });
+    if (rank === 13) [1.26, 1.5, 2].forEach((m, i) => tone({ f: f * m, dur: 0.45, vol: 0.035, type: 'sine', at: 0.09 + i * 0.07, attack: 0.002 }));
+  },
+
+  /** Колода кончилась — сброс переворачивается обратно: шуршащий веер карт. */
+  deckRecycle() {
+    noise({ dur: 0.35, vol: 0.05, filter: 'bandpass', f: 1800, to: 4200, q: 0.8, attack: 0.05 });
+    for (let i = 0; i < 6; i++) noise({ dur: 0.025, vol: 0.03, at: 0.04 + i * 0.045, filter: 'bandpass', f: 2500 + Math.random() * 1500, q: 1.2 });
+  },
+
+  /** Салют: хлопок и потрескивание искр. */
+  firework() {
+    tone({ f: 150, to: 60, dur: 0.18, vol: 0.12, type: 'triangle', attack: 0.002 });
+    noise({ dur: 0.25, vol: 0.08, filter: 'lowpass', f: 3000, to: 400, attack: 0.002 });
+    for (let i = 0; i < 7; i++) noise({ dur: 0.02, vol: 0.025, at: 0.18 + i * 0.06 + Math.random() * 0.05, filter: 'highpass', f: 5000 + Math.random() * 3000 });
+  },
+
   /** Проиграли — грустные три ноты вниз. */
   lose() {
     [N.G5, N.E5].forEach((f, i) => tone({ f, dur: 0.22, vol: 0.06, at: i * 0.26 }));

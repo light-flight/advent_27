@@ -1160,6 +1160,34 @@ button {
   animation: m3-bump 0.3s ease-out;
 }
 
+/* ---------- Игра «Косынка» ---------- */
+.kl-bar {
+  position: absolute;
+  left: 50%;
+  bottom: calc(14px + var(--safe-bottom));
+  transform: translateX(-50%);
+  transition: opacity 0.3s;
+}
+
+.kl-bar.hide {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kl-undo {
+  white-space: nowrap;
+}
+
+.kl-undo:disabled {
+  opacity: 0.45;
+}
+
+.game-klondike .game-banner {
+  top: auto;
+  bottom: calc(72px + var(--safe-bottom));
+  font-size: 16px;
+}
+
 body:has(.game) .preview-badge {
   display: none;
 }

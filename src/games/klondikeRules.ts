@@ -302,7 +302,7 @@ export function solve(start: State, budget = 300_000): SolverMove[] | null {
     // карта из колоды — в дом или в столбец
     for (let t = 0; t < s.talon.length; t++) {
       const c = s.talon[t];
-      const dests: Loc[] = [];
+      const dests: ({ p: 'f'; i: number } | { p: 't'; i: number })[] = [];
       if (s.found[suitOf(c)] === rankOf(c) - 1) dests.push({ p: 'f', i: suitOf(c) });
       for (let j = 0; j < 7; j++) {
         if (!s.tab[j].length) {
