@@ -11,6 +11,9 @@ import type { KlondikeParams } from './games/klondike';
 import type { GradientParams } from './games/gradient';
 import type { MergeParams } from './games/merge';
 
+/** «Угадай слово»: слова по порядку, каждое из 5 русских букв (Ё можно — считается как Е). */
+export type WordleParams = { words: string[] };
+
 export type ResidentId = 'snegir' | 'bear';
 
 export const RESIDENTS: Record<ResidentId, { name: string }> = {
@@ -38,7 +41,9 @@ export type Check =
   /** Витражи-уровни по порядку: размер поля cols×rows, палитра из PALETTES (games/gradient.ts) или своя, какие стёклышки закреплены. */
   | { type: 'game'; game: 'gradient'; params: GradientParams }
   /** «Снежная банка»: по желанию — размер банки width×height в арт-пикселях (по умолчанию 100×146). */
-  | { type: 'game'; game: 'merge'; params: MergeParams };
+  | { type: 'game'; game: 'merge'; params: MergeParams }
+  /** Угадай слово: слова по порядку (обычно три), каждое — 5 букв, 6 попыток. Проверки по словарю нет. */
+  | { type: 'game'; game: 'wordle'; params: WordleParams };
 
 export type Reward =
   | { kind: 'coupon'; title: string; note?: string }
@@ -190,6 +195,21 @@ export const DAYS: Day[] = [
     check: { type: 'game', game: 'merge', params: {} },
     // ЧЕРНОВИК: награда за 23 декабря не утверждена.
     reward: { kind: 'coupon', title: 'Лепим снеговика', note: 'Идём во двор и лепим настоящего снеговика вдвоём — с морковкой и шарфом.' },
+  },
+  {
+    date: '2026-12-24',
+    // ЧЕРНОВИК: житель-заглушка, пока не выбрали, кто живёт в этом окошке.
+    resident: 'snegir',
+    // ЧЕРНОВИК: текст реплики ещё не утверждён.
+    line: 'Чик-чирик! Я загадал три новогодних слова, по пять букв в каждом. Угадаешь? После каждой попытки буквы подскажут: зелёная — на своём месте, жёлтая — есть в слове, но не тут.',
+    doneLine: 'Чик-чирик! Все слова разгаданы! Хочешь, загадаю ещё разок?',
+    action: 'Угадаю!',
+    replay: { action: 'Ещё разок!' },
+    // Слова по порядку, ровно 5 букв. Запасные: санки, пурга, каток, мороз, салют, свеча, какао,
+    // олень, шапка, венок, чулок, шубка, печка, искра.
+    check: { type: 'game', game: 'wordle', params: { words: ['ШАРИК', 'ВЬЮГА', 'ДОМИК'] } },
+    // ЧЕРНОВИК: награда за 24 декабря не утверждена.
+    reward: { kind: 'coupon', title: 'Зимняя прогулка', note: 'Гуляем по заснеженному парку с термосом чая — маршрут выбираешь ты.' },
   },
   {
     date: '2026-12-31',

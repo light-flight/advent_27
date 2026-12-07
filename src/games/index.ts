@@ -11,6 +11,7 @@ import { playMelody } from './melody';
 import { playKlondike } from './klondike';
 import { playGradient } from './gradient';
 import { playMerge } from './merge';
+import { playWordle } from './wordle';
 
 /** replay — повторная игра по уже пройденному дню: награды в конце не будет. */
 export function playGame(app: Application, check: Check, replay = false): Promise<boolean> {
@@ -35,5 +36,7 @@ export function playGame(app: Application, check: Check, replay = false): Promis
       return playGradient(app, check.params, replay);
     case 'merge':
       return playMerge(app, check.params, replay);
+    case 'wordle':
+      return playWordle(app, check.params, replay);
   }
 }
