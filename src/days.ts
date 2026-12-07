@@ -1,5 +1,6 @@
 // Весь контент календаря. Правка = поменять этот файл и задеплоить.
 import type { DateKey } from './calendar';
+import type { Match3Params } from './games/match3';
 import type { MosquitoParams } from './games/mosquito';
 import type { SledParams } from './games/sled';
 import type { VoiceSleighParams } from './games/voiceSleigh';
@@ -16,6 +17,8 @@ export type Check =
   | { type: 'game'; game: 'sled'; params: SledParams }
   /** Сколько секунд длится ночь и сколько укусов медвежонок стерпит. */
   | { type: 'game'; game: 'mosquito'; params: MosquitoParams }
+  /** Поле rows×cols, сколько цветов кристаллов, по сколько собрать каждого и за сколько ходов. */
+  | { type: 'game'; game: 'match3'; params: Match3Params }
   /** Сколько секунд лететь и сколько столкновений сани выдержат. */
   | { type: 'game'; game: 'voiceSleigh'; params: VoiceSleighParams };
 
@@ -62,6 +65,20 @@ export const DAYS: Day[] = [
     replay: { action: 'Ещё ночку' },
     check: { type: 'game', game: 'mosquito', params: { duration: 45, lives: 3 } },
     reward: { kind: 'coupon', title: 'Массаж 30 минут', note: 'Полчаса массажа от Гоши — в любой вечер, когда скажешь.' },
+  },
+  // ЧЕРНОВИК: весь день — заглушка, чтобы посмотреть «Три в ряд» в ?preview. Житель, реплика и награда не утверждены.
+  {
+    date: '2026-12-17',
+    resident: 'snegir',
+    // ЧЕРНОВИК
+    line: 'Чик-чирик! Я нашёл под ёлкой целую россыпь новогодних кристаллов, но они все перемешались! Поможешь разобрать? Меняй соседние местами — три одинаковых в ряд лопаются.',
+    doneLine: 'Чик-чирик! Все кристаллы разобраны и сверкают. Хочешь ещё разок их перемешать?',
+    action: 'Помогу!',
+    replay: { action: 'Ещё разок!' },
+    // поле 8×7, 5 цветов, по 18 каждого за 20 ходов: в симуляции жадный игрок выигрывает ~9 из 10
+    check: { type: 'game', game: 'match3', params: { rows: 8, cols: 7, colors: 5, goal: 18, moves: 20 } },
+    // ЧЕРНОВИК
+    reward: { kind: 'coupon', title: 'Какао с зефирками', note: 'Большая кружка какао с зефирками от Гоши — в любой вечер.' },
   },
   {
     date: '2026-12-31',

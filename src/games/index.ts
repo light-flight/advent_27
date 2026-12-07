@@ -1,6 +1,7 @@
 // Запуск мини-игры дня по её описанию из days.ts.
 import type { Application } from 'pixi.js';
 import type { Check } from '../days';
+import { playMatch3 } from './match3';
 import { playMosquito } from './mosquito';
 import { playSled } from './sled';
 import { playVoiceSleigh } from './voiceSleigh';
@@ -14,5 +15,7 @@ export function playGame(app: Application, check: Check, replay = false): Promis
       return playMosquito(app, check.params, replay);
     case 'voiceSleigh':
       return playVoiceSleigh(app, check.params, replay);
+    case 'match3':
+      return playMatch3(app, check.params, replay);
   }
 }
