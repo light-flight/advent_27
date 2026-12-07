@@ -7,6 +7,7 @@ import type { VoiceSleighParams } from './games/voiceSleigh';
 import type { TiltMazeParams } from './games/tiltMaze';
 import type { MemoryParams } from './games/memory';
 import type { MelodyParams } from './games/melody';
+import type { KlondikeParams } from './games/klondike';
 
 export type ResidentId = 'snegir' | 'bear';
 
@@ -29,7 +30,9 @@ export type Check =
   /** Сколько пар (2–8), карточек в ряду (по умолчанию 4), по желанию — лимит ходов. */
   | { type: 'game'; game: 'memory'; params: MemoryParams }
   /** Мелодии-уровни по порядку: имя готовой из MELODIES (games/melody.ts) или своя { title, notes, bpm, chords?, start? }. */
-  | { type: 'game'; game: 'melody'; params: MelodyParams };
+  | { type: 'game'; game: 'melody'; params: MelodyParams }
+  /** Пасьянс «Косынка»: seed — номер раздачи из SOLVABLE_SEEDS (games/klondikeRules.ts); без него — случайная решаемая. */
+  | { type: 'game'; game: 'klondike'; params: KlondikeParams };
 
 export type Reward =
   | { kind: 'coupon'; title: string; note?: string }
@@ -129,6 +132,20 @@ export const DAYS: Day[] = [
     check: { type: 'game', game: 'melody', params: { levels: ['yolochka', 'jingleBells', 'sugarPlum'] } },
     // ЧЕРНОВИК: награда за 20 декабря не утверждена.
     reward: { kind: 'coupon', title: 'Вечер караоке', note: 'Поём новогодние песни дуэтом — Гоша не отвертится.' },
+  },
+  {
+    date: '2026-12-21',
+    // ЧЕРНОВИК: житель-заглушка, пока не выбрали, кто живёт в этом окошке.
+    resident: 'snegir',
+    // ЧЕРНОВИК: текст реплики ещё не утверждён.
+    line: 'Чик-чирик! Я нашёл новогоднюю колоду — с шарами, колокольчиками, ёлками и снежинками! Разложил косынку, а собрать не могу: крылышками карты не удержишь. Поможешь разложить всё по домикам?',
+    doneLine: 'Чик-чирик! Все карты дома, какая красота! Разложим ещё одну косынку?',
+    action: 'Разложим!',
+    replay: { action: 'Ещё пасьянс' },
+    // раздача каждый раз случайная, но всегда решаемая (проверена солвером)
+    check: { type: 'game', game: 'klondike', params: {} },
+    // ЧЕРНОВИК: награда за 21 декабря не утверждена.
+    reward: { kind: 'coupon', title: 'Вечер пледа и фильма', note: 'Гоша заваривает чай, укрывает пледом, а фильм выбираешь ты.' },
   },
   {
     date: '2026-12-31',
