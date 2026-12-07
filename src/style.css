@@ -1349,3 +1349,116 @@ body:has(.game) .sound-toggle {
   white-space: normal;
   text-align: center;
 }
+
+/* ---------- Игра «Повтори мелодию» ---------- */
+.mel-level {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  text-shadow: 0 2px 0 var(--ink);
+}
+
+.mel-step {
+  font-size: 14px;
+  color: #b9c6e6;
+}
+
+.mel-title {
+  font-family: var(--font-head);
+  font-weight: normal;
+  font-size: 18px;
+  line-height: 1.15;
+  color: var(--gold);
+}
+
+.mel-progress {
+  position: absolute;
+  top: calc(62px + var(--safe-top));
+  left: 12px;
+  right: 12px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px 6px;
+  background: rgba(5, 8, 32, 0.6);
+  box-shadow: 0 0 0 2px rgba(238, 243, 255, 0.25);
+  pointer-events: none;
+}
+
+.mel-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+/* Нота мелодии: пустая клеточка → в этом раунде → собрана (золото) → на концерте горит цветом колокольчика */
+.mel-dot {
+  --c: var(--gold);
+  width: 10px;
+  height: 10px;
+  background: rgba(238, 243, 255, 0.08);
+  box-shadow: 0 0 0 2px rgba(238, 243, 255, 0.18);
+}
+
+.mel-dot.round {
+  box-shadow: 0 0 0 2px rgba(238, 243, 255, 0.6);
+}
+
+.mel-dot.got,
+.mel-dot.hit {
+  background: var(--gold);
+  box-shadow:
+    inset -2px -2px 0 #c8922a,
+    0 0 0 2px var(--ink);
+}
+
+.mel-dot.hit,
+.mel-dot.new {
+  animation: m3-bump 0.3s ease-out;
+}
+
+.mel-dot.new {
+  background: #fff6e0;
+}
+
+.mel-dot.done {
+  background: rgba(255, 210, 87, 0.35);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.mel-dot.lit {
+  background: var(--c);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 0 10px var(--c);
+  animation: m3-bump 0.3s ease-out;
+}
+
+.mel-count {
+  font-family: var(--font-head);
+  font-size: 15px;
+  color: var(--snow);
+  text-shadow: 0 2px 0 var(--ink);
+}
+
+/* «Слушай…» / «Твоя очередь!» — внизу, над сугробом, чтобы не закрывать колокольчики */
+.game-melody .game-banner {
+  top: auto;
+  bottom: calc(22px + var(--safe-bottom));
+  width: max-content;
+  max-width: calc(100% - 48px);
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.game-melody.mel-wrong .game-banner {
+  color: var(--snow);
+  background: var(--red);
+}

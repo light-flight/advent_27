@@ -417,6 +417,41 @@ export const sfx = {
     tone({ f: 311, to: 285, dur: 0.22, vol: 0.06, type: 'triangle', at: 0.13, attack: 0.004 });
   },
 
+  /**
+   * «Повтори мелодию»: колокольчик на ёлке поёт ноту f (Гц). Чистый тон с октавой и лёгким
+   * биением — звенит и тянется; сверху негармоничный «дзинь» удара. v — громкость 0…1.
+   */
+  handbell(f: number, v = 1) {
+    tone({ f, dur: 1.5, vol: 0.07 * v, type: 'sine', attack: 0.002 });
+    tone({ f: f * 1.004, dur: 1.1, vol: 0.025 * v, type: 'sine', attack: 0.002 });
+    tone({ f: f * 2, dur: 0.8, vol: 0.03 * v, type: 'sine', attack: 0.002 });
+    tone({ f: f * 3.01, dur: 0.35, vol: 0.012 * v, type: 'sine', attack: 0.001 });
+    tone({ f: f * 4.2, dur: 0.14, vol: 0.01 * v, type: 'sine', attack: 0.001 });
+    tone({ f: f * 2, dur: 0.05, vol: 0.012 * v, type: 'triangle', attack: 0.001 });
+    noise({ dur: 0.02, vol: 0.012 * v, filter: 'highpass', f: 7000 });
+  },
+
+  /** Не тот колокольчик — глухое «тюнк», как по колокольчику ладошкой. */
+  bellMiss() {
+    tone({ f: 240, to: 170, dur: 0.16, vol: 0.12, type: 'triangle', attack: 0.002 });
+    tone({ f: 253, to: 180, dur: 0.16, vol: 0.05, type: 'square', attack: 0.002 });
+    noise({ dur: 0.06, vol: 0.06, filter: 'lowpass', f: 900, attack: 0.002 });
+  },
+
+  /** Аккомпанемент: щипок баса (pizzicato) на ноте f. */
+  pluck(f: number, v = 1) {
+    tone({ f, dur: 0.32, vol: 0.1 * v, type: 'triangle', attack: 0.003 });
+    tone({ f: f * 2, dur: 0.14, vol: 0.035 * v, type: 'sine', attack: 0.002 });
+  },
+
+  /** Аккомпанемент: мягкий аккорд из нот freqs длиной dur секунд. */
+  pad(freqs: number[], dur: number, v = 1) {
+    for (const f of freqs) {
+      tone({ f, dur, vol: 0.016 * v, type: 'sine', attack: 0.04 });
+      tone({ f: f * 2, dur: dur * 0.5, vol: 0.005 * v, type: 'triangle', attack: 0.03 });
+    }
+  },
+
   /** Проиграли — грустные три ноты вниз. */
   lose() {
     [N.G5, N.E5].forEach((f, i) => tone({ f, dur: 0.22, vol: 0.06, at: i * 0.26 }));

@@ -7,6 +7,7 @@ import { playSled } from './sled';
 import { playVoiceSleigh } from './voiceSleigh';
 import { playTiltMaze } from './tiltMaze';
 import { playMemory } from './memory';
+import { playMelody } from './melody';
 
 /** replay — повторная игра по уже пройденному дню: награды в конце не будет. */
 export function playGame(app: Application, check: Check, replay = false): Promise<boolean> {
@@ -23,5 +24,7 @@ export function playGame(app: Application, check: Check, replay = false): Promis
       return playTiltMaze(app, check.params, replay);
     case 'memory':
       return playMemory(app, check.params, replay);
+    case 'melody':
+      return playMelody(app, check.params, replay);
   }
 }
