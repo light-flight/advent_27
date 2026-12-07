@@ -288,6 +288,54 @@ export const sfx = {
     noise({ dur: 1.8, vol: 0.014, at: star, filter: 'bandpass', f: 7000, to: 11000, q: 2, attack: 0.15 });
   },
 
+  /** «Три в ряд»: кристаллы поменялись местами — лёгкий стеклянный щелчок. */
+  swap() {
+    tone({ f: 1400, to: 1900, dur: 0.06, vol: 0.03, type: 'sine', attack: 0.002 });
+    noise({ dur: 0.05, vol: 0.03, filter: 'bandpass', f: 4000, q: 1.5 });
+  },
+
+  /** Обмен ничего не собрал — кристаллы возвращаются: глухое «тук-тук». */
+  nope() {
+    for (const at of [0, 0.09]) tone({ f: 260, to: 190, dur: 0.07, vol: 0.09, type: 'triangle', at, attack: 0.001 });
+  },
+
+  /** Кристаллы лопнули — стеклянный звон с хрустом; в каскаде каждая волна звучит выше. */
+  shatter(chain: number) {
+    const scale = [1047, 1175, 1319, 1568, 1760, 2093, 2349, 2637];
+    const f = scale[Math.min(chain - 1, scale.length - 1)];
+    tone({ f, dur: 0.55, vol: 0.05, type: 'sine', attack: 0.002 });
+    tone({ f: f * 1.5, dur: 0.4, vol: 0.025, type: 'sine', at: 0.05, attack: 0.002 });
+    tone({ f: f * 2.76, dur: 0.2, vol: 0.012, type: 'sine', attack: 0.001 });
+    noise({ dur: 0.1, vol: 0.05, filter: 'highpass', f: 5000, attack: 0.001 });
+    for (let i = 0; i < 4; i++)
+      noise({ dur: 0.02, vol: 0.035, at: 0.02 + i * 0.035 + Math.random() * 0.02, filter: 'bandpass', f: 5000 + Math.random() * 4000, q: 3 });
+  },
+
+  /** Кристаллик долетел до своей цели — крошечный «тинь». */
+  collect() {
+    tone({ f: 2300 + Math.random() * 400, dur: 0.07, vol: 0.025, type: 'sine', attack: 0.001 });
+  },
+
+  /** Цвет собран целиком — колокольчики вверх. */
+  goal() {
+    [N.E6, N.G6, N.C7].forEach((f, i) => {
+      tone({ f, dur: 0.35, vol: 0.05, type: 'sine', at: i * 0.07, attack: 0.002 });
+      tone({ f: f * 2.76, dur: 0.15, vol: 0.012, type: 'sine', at: i * 0.07, attack: 0.002 });
+    });
+  },
+
+  /** Ходов нет, кристаллы перемешиваются — перелив вниз и обратно вверх. */
+  shuffle() {
+    const notes = [2093, 1760, 1568, 1319, 1047, 1319, 1568, 1760, 2093];
+    notes.forEach((f, i) => tone({ f, dur: 0.18, vol: 0.03, type: 'sine', at: i * 0.08, attack: 0.002 }));
+    noise({ dur: 0.8, vol: 0.015, filter: 'bandpass', f: 6000, to: 9000, q: 2, attack: 0.2 });
+  },
+
+  /** Кристаллы приземлились — мягкий стук. */
+  land() {
+    tone({ f: 420, to: 300, dur: 0.05, vol: 0.025, type: 'triangle', attack: 0.001 });
+  },
+
   /** Проиграли — грустные три ноты вниз. */
   lose() {
     [N.G5, N.E5].forEach((f, i) => tone({ f, dur: 0.22, vol: 0.06, at: i * 0.26 }));

@@ -936,6 +936,107 @@ button {
   transform: translate(-20%, calc(-100% - 14px)) scale(1);
 }
 
+/* ---------- Игра «Три в ряд» ---------- */
+.m3-spacer {
+  flex: 1;
+}
+
+.m3-moves {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 12px 6px;
+  font-family: var(--font-head);
+  color: var(--ink);
+  background: var(--gold);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 4px 0 2px rgba(0, 0, 0, 0.3);
+}
+
+.m3-moves span {
+  font-size: 15px;
+}
+
+.m3-moves b {
+  min-width: 1.4em;
+  font-weight: normal;
+  font-size: 24px;
+  text-align: center;
+}
+
+.m3-moves.low {
+  color: var(--snow);
+  background: var(--red);
+}
+
+.m3-moves.bump {
+  animation: m3-bump 0.3s ease-out;
+}
+
+.m3-goals {
+  position: absolute;
+  top: calc(62px + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  padding: 6px 8px;
+  background: rgba(5, 8, 32, 0.6);
+  box-shadow: 0 0 0 2px rgba(238, 243, 255, 0.25);
+  pointer-events: none;
+}
+
+.m3-goal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 46px;
+}
+
+.m3-goal img {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.25));
+}
+
+.m3-num {
+  font-family: var(--font-head);
+  font-size: 17px;
+  line-height: 1.2;
+  color: var(--snow);
+  text-shadow: 0 2px 0 var(--ink);
+}
+
+.m3-goal.done .m3-num {
+  color: #7dff9a;
+}
+
+.m3-goal.done img {
+  filter: drop-shadow(0 0 8px rgba(255, 240, 180, 0.9));
+}
+
+.m3-goal.bump img {
+  animation: m3-bump 0.25s ease-out;
+}
+
+@keyframes m3-bump {
+  40% {
+    transform: scale(1.3);
+  }
+}
+
+.m3-pop {
+  z-index: 3;
+}
+
+/* «Ходов нет — перемешиваю!» — под целями, а не поверх них */
+.game-match3 .game-banner {
+  top: calc(136px + var(--safe-top));
+}
+
 body:has(.game) .preview-badge {
   display: none;
 }
