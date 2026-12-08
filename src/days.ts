@@ -14,7 +14,13 @@ import type { MergeParams } from './games/merge';
 /** «Угадай слово»: слова по порядку, каждое из 5 русских букв (Ё можно — считается как Е). */
 export type WordleParams = { words: string[] };
 
-export type ResidentId = 'snegir' | 'bear' | 'raccoon' | 'snowman' | 'squirrel' | 'owl' | 'cat' | 'fox' | 'gnome' | 'penguin' | 'dedMoroz';
+/**
+ * «Звезда на макушку» (2048): на какой ступени появляется звезда — 16, 32, 64, 128, 256 или 512
+ * (как плитка в 2048). По умолчанию 512: восемь предметов до звезды, примерно 5–7 минут игры.
+ */
+export type G2048Params = { star?: 16 | 32 | 64 | 128 | 256 | 512 };
+
+export type ResidentId = 'snegir' | 'bear' | 'raccoon' | 'snowman' | 'squirrel' | 'owl' | 'cat' | 'fox' | 'gnome' | 'penguin' | 'dedMoroz' | 'angel';
 
 /** Жители окошек. Портреты — SNEGIR (sprites.ts), BEAR_PORTRAIT (games/bearArt.ts), остальные — в residentsArt.ts. */
 export const RESIDENTS: Record<ResidentId, { name: string }> = {
@@ -29,6 +35,7 @@ export const RESIDENTS: Record<ResidentId, { name: string }> = {
   gnome: { name: 'Гном' },
   penguin: { name: 'Пингвин' },
   dedMoroz: { name: 'Дед Мороз' },
+  angel: { name: 'Ёлочный ангел' },
 };
 
 export type Check =
@@ -53,7 +60,9 @@ export type Check =
   /** «Снежная банка»: по желанию — размер банки width×height в арт-пикселях (по умолчанию 100×146). */
   | { type: 'game'; game: 'merge'; params: MergeParams }
   /** Угадай слово: слова по порядку (обычно три), каждое — 5 букв, 6 попыток. Проверки по словарю нет. */
-  | { type: 'game'; game: 'wordle'; params: WordleParams };
+  | { type: 'game'; game: 'wordle'; params: WordleParams }
+  /** Звезда на макушку (2048 на новогодних предметах): по желанию — ступень звезды (по умолчанию 512). */
+  | { type: 'game'; game: 'g2048'; params: G2048Params };
 
 export type Reward =
   | { kind: 'coupon'; title: string; note?: string }
@@ -213,6 +222,19 @@ export const DAYS: Day[] = [
     check: { type: 'game', game: 'wordle', params: { words: ['ШАРИК', 'ВЬЮГА', 'ДОМИК'] } },
     // ЧЕРНОВИК: награда за 24 декабря не утверждена.
     reward: { kind: 'coupon', title: 'Зимняя прогулка', note: 'Гуляем по заснеженному парку с термосом чая — маршрут выбираешь ты.' },
+  },
+  {
+    date: '2026-12-26',
+    resident: 'angel',
+    // ЧЕРНОВИК: текст реплики ещё не утверждён.
+    line: 'Ах, здравствуй, звёздочка моя… Ёлка ждёт звезду с утра — значит, нам начать пора! Смахивай игрушки пальчиком: две одинаковые сольются в новую. Снежинки — в снежок, снежок — в варежку… и так до самой звезды. А я её — на макушку!',
+    doneLine: 'Сияет звезда, светится ёлочка — и на душе светло-светло… Спасибо, родная! Соберём ещё одну — для чуда запасную?',
+    action: 'Соберём звезду!',
+    replay: { action: 'Ещё звезду' },
+    // звезда на ступени 512: восемь предметов до неё, ≈5–7 минут
+    check: { type: 'game', game: 'g2048', params: {} },
+    // ЧЕРНОВИК: награда за 26 декабря не утверждена.
+    reward: { kind: 'coupon', title: 'Прогулка за огоньками', note: 'Вечером гуляем по городу и ищем самые красивые ёлки и гирлянды — с термосом какао.' },
   },
   {
     date: '2026-12-31',

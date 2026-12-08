@@ -577,6 +577,34 @@ export const sfx = {
   },
 
   /** Проиграли — грустные три ноты вниз. */
+  /** «Звезда на макушку»: плитки поехали — мягкий шорох по снегу. */
+  tileSlide() {
+    noise({ dur: 0.09, vol: 0.035, filter: 'bandpass', f: 2200, to: 1100, q: 1.2, attack: 0.008 });
+  },
+
+  /** Плитки слились: чем выше ступень, тем выше и звонче; несколько слияний за ход — с перезвоном. */
+  tileMerge(lvl: number, count = 1) {
+    const scale = [659, 784, 880, 988, 1175, 1319, 1568, 1760, 2093];
+    const f = scale[Math.min(lvl, scale.length - 1)];
+    noise({ dur: 0.1, vol: 0.04, filter: 'lowpass', f: 2400, to: 600, attack: 0.002 });
+    tone({ f: f / 4, to: f / 6, dur: 0.1, vol: 0.05, type: 'triangle', attack: 0.002 });
+    tone({ f, dur: 0.3, vol: 0.045, type: 'sine', attack: 0.002 });
+    tone({ f: f * 2, dur: 0.12, vol: 0.012, type: 'sine', attack: 0.001 });
+    if (count > 1) tone({ f: f * 1.5, dur: 0.25, vol: 0.03, type: 'sine', at: 0.07, attack: 0.002 });
+    if (count > 2) tone({ f: f * 2, dur: 0.25, vol: 0.02, type: 'sine', at: 0.13, attack: 0.002 });
+  },
+
+  /** Появилась новая снежинка — крошечный «тинь». */
+  tileSpawn() {
+    tone({ f: 2600 + Math.random() * 300, dur: 0.06, vol: 0.012, type: 'sine', at: 0.03, attack: 0.001 });
+  },
+
+  /** Ход никуда не ведёт — глухой стук о раму. */
+  tileBump() {
+    tone({ f: 170, to: 110, dur: 0.08, vol: 0.06, type: 'triangle', attack: 0.002 });
+    noise({ dur: 0.04, vol: 0.03, filter: 'lowpass', f: 900, attack: 0.001 });
+  },
+
   lose() {
     [N.G5, N.E5].forEach((f, i) => tone({ f, dur: 0.22, vol: 0.06, at: i * 0.26 }));
     tone({ f: N.C5, to: 400, dur: 0.6, vol: 0.06, at: 0.52 });
