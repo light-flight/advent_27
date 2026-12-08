@@ -22,7 +22,13 @@ export type WordleParams = { words: string[] };
  */
 export type GarlandsParams = { levels: string[][] };
 
-export type ResidentId = 'snegir' | 'bear' | 'raccoon' | 'snowman' | 'squirrel' | 'owl' | 'cat' | 'fox' | 'gnome' | 'penguin' | 'dedMoroz' | 'deer';
+/**
+ * «Звезда на макушку» (2048): на какой ступени появляется звезда — 16, 32, 64, 128, 256 или 512
+ * (как плитка в 2048). По умолчанию 512: восемь предметов до звезды, примерно 5–7 минут игры.
+ */
+export type G2048Params = { star?: 16 | 32 | 64 | 128 | 256 | 512 };
+
+export type ResidentId = 'snegir' | 'bear' | 'raccoon' | 'snowman' | 'squirrel' | 'owl' | 'cat' | 'fox' | 'gnome' | 'penguin' | 'dedMoroz' | 'deer' | 'angel';
 
 /** Жители окошек. Портреты — SNEGIR (sprites.ts), BEAR_PORTRAIT (games/bearArt.ts), остальные — в residentsArt.ts. */
 export const RESIDENTS: Record<ResidentId, { name: string }> = {
@@ -38,6 +44,7 @@ export const RESIDENTS: Record<ResidentId, { name: string }> = {
   penguin: { name: 'Пингвин' },
   dedMoroz: { name: 'Дед Мороз' },
   deer: { name: 'Олень' },
+  angel: { name: 'Ёлочный ангел' },
 };
 
 export type Check =
@@ -64,7 +71,9 @@ export type Check =
   /** Угадай слово: слова по порядку (обычно три), каждое — 5 букв, 6 попыток. Проверки по словарю нет. */
   | { type: 'game'; game: 'wordle'; params: WordleParams }
   /** Гирлянды: соединить лампочки одного цвета проводами и занять все клетки. Уровни по порядку (обычно три). */
-  | { type: 'game'; game: 'garlands'; params: GarlandsParams };
+  | { type: 'game'; game: 'garlands'; params: GarlandsParams }
+  /** Звезда на макушку (2048 на новогодних предметах): по желанию — ступень звезды (по умолчанию 512). */
+  | { type: 'game'; game: 'g2048'; params: G2048Params };
 
 export type Reward =
   | { kind: 'coupon'; title: string; note?: string }
@@ -247,6 +256,19 @@ export const DAYS: Day[] = [
     },
     // ЧЕРНОВИК: награда за 25 декабря не утверждена.
     reward: { kind: 'coupon', title: 'Ужин при свечах', note: 'Гоша готовит ужин, зажигает свечи и гирлянды — а ты просто приходишь к столу.' },
+  },
+  {
+    date: '2026-12-26',
+    resident: 'angel',
+    // ЧЕРНОВИК: текст реплики ещё не утверждён.
+    line: 'Ах, здравствуй, звёздочка моя… Ёлка ждёт звезду с утра — значит, нам начать пора! Смахивай игрушки пальчиком: две одинаковые сольются в новую. Снежинки — в снежок, снежок — в варежку… и так до самой звезды. А я её — на макушку!',
+    doneLine: 'Сияет звезда, светится ёлочка — и на душе светло-светло… Спасибо, родная! Соберём ещё одну — для чуда запасную?',
+    action: 'Соберём звезду!',
+    replay: { action: 'Ещё звезду' },
+    // звезда на ступени 512: восемь предметов до неё, ≈5–7 минут
+    check: { type: 'game', game: 'g2048', params: {} },
+    // ЧЕРНОВИК: награда за 26 декабря не утверждена.
+    reward: { kind: 'coupon', title: 'Прогулка за огоньками', note: 'Вечером гуляем по городу и ищем самые красивые ёлки и гирлянды — с термосом какао.' },
   },
   {
     date: '2026-12-31',

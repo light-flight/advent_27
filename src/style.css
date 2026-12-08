@@ -2101,3 +2101,98 @@ body:has(.game) .sound-toggle {
   margin-bottom: 12px;
   font-size: 17px;
 }
+
+/* ---------- Игра «Звезда на макушку» (2048) ---------- */
+.g2-chain {
+  position: absolute;
+  left: 50%;
+  bottom: calc(10px + var(--safe-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  gap: 1px;
+  padding: 4px 4px 3px;
+  background: rgba(14, 20, 56, 0.82);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 4px 0 2px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+.g2-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  width: 37px;
+}
+
+.g2-link img {
+  width: 30px;
+  height: 30px;
+  image-rendering: pixelated;
+  filter: brightness(0) invert(0.6) opacity(0.35);
+}
+
+.g2-link b {
+  font-size: 12px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.4);
+  text-shadow: 0 1px 0 var(--ink);
+}
+
+.g2-link.seen img {
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.35));
+}
+
+.g2-link.seen b {
+  color: var(--snow);
+}
+
+.g2-link.g2-star img {
+  filter: brightness(0) invert(0.6) opacity(0.45) drop-shadow(0 0 4px rgba(255, 229, 138, 0.9));
+}
+
+.g2-link.g2-star.seen img {
+  filter: drop-shadow(0 0 4px rgba(255, 229, 138, 0.9));
+}
+
+.g2-link.g2-star b {
+  color: var(--gold);
+}
+
+.g2-link.pop img {
+  animation: g2-pop 0.5s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+@keyframes g2-pop {
+  0% {
+    transform: scale(0.3);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.game-g2048 .game-banner {
+  width: max-content;
+  max-width: calc(100% - 32px);
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.game-g2048 .game-msg.low {
+  align-items: flex-end;
+  padding-bottom: calc(16px + var(--safe-bottom));
+  background: none;
+}
+
+.game-g2048 .game-msg.low .pixel-card {
+  padding: 14px 18px 18px 14px;
+}
+
+.game-g2048 .game-msg.low p {
+  margin-bottom: 12px;
+  font-size: 17px;
+}
