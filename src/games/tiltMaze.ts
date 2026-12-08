@@ -282,7 +282,7 @@ class TiltMazeGame {
     this.reset();
     const need = this.params.stars;
     this.showMessage(
-      `Наклоняй телефон — снежок покатится. Собери ${need} ${plural(need, 'звёздочку', 'звёздочки', 'звёздочек')} и докати его до домика! Можно и пальцем: веди по экрану.`,
+      `Снеговик: «Мой нос-снежок укатился… Я не тороплю, но без носа как-то неловко». Наклоняй телефон — снежок покатится. Собери ${need} ${plural(need, 'звёздочку', 'звёздочки', 'звёздочек')} и докати его до домика! Можно и пальцем: веди по экрану.`,
       'Поехали!',
       () => {
         this.enableTilt();
@@ -637,7 +637,7 @@ class TiltMazeGame {
         this.mode = 'lost';
         this.vx = this.vy = 0;
         sfx.lose();
-        this.showMessage('Ой, снежок устал катиться… Попробуем ещё?', 'Ещё разок', () => {
+        this.showMessage('Снежок устал катиться… Снеговик не сердится: «Спешить некуда. Попробуем ещё?»', 'Ещё разок', () => {
           this.reset();
           this.enableTilt();
           this.mode = 'play';
@@ -835,7 +835,7 @@ class TiltMazeGame {
     }
     if (this.winT > 1.6) {
       this.mode = 'done';
-      this.showMessage('Ура! Снежок дома, а в окошках тепло 🎉', this.replay ? 'Готово' : 'Забрать награду', () => this.finish(true));
+      this.showMessage('Ура! Нос на месте — Снеговик снова при носе и улыбается 🎉', this.replay ? 'Готово' : 'Забрать награду', () => this.finish(true));
     }
   }
 

@@ -1,22 +1,23 @@
 // Облачко с репликой жителя, экран награды и мешок Деда Мороза.
 import { humanDate, type DateKey } from '../calendar';
-import { DAYS, RESIDENTS, type Day } from '../days';
+import { DAYS, RESIDENTS, type Day, type ResidentId } from '../days';
 import { artDataUrl } from '../pixel';
 import { BEAR_PAL_EXTRA, BEAR_PORTRAIT } from '../games/bearArt';
+import { RESIDENT_PAL_EXTRA, RESIDENT_PORTRAITS } from '../residentsArt';
 import { PAL, SACK, SNEGIR } from '../sprites';
 import { sfx } from '../sound';
 import type { Store } from '../store';
 import { el, overlay, typewriter } from './dom';
 import { ticket } from './ticket';
 
-const PORTRAITS = { snegir: SNEGIR, bear: BEAR_PORTRAIT };
+const PORTRAITS: Record<ResidentId, string[]> = { snegir: SNEGIR, bear: BEAR_PORTRAIT, ...RESIDENT_PORTRAITS };
 
 type Action = { label: string; primary?: boolean; onClick: () => void };
 
 /** Житель говорит репликой в облачке. */
 export function showBubble(day: Day, text: string, actions: Action[]): () => Promise<void> {
   const portrait = el('img', 'bubble-portrait');
-  portrait.src = artDataUrl(PORTRAITS[day.resident], { ...PAL, ...BEAR_PAL_EXTRA }, 5);
+  portrait.src = artDataUrl(PORTRAITS[day.resident], { ...PAL, ...BEAR_PAL_EXTRA, ...RESIDENT_PAL_EXTRA }, 5);
   const textEl = el('p', 'bubble-text');
   const buttons = actions.map((a) => {
     const b = el('button', a.primary ? 'btn' : 'btn btn-ghost', [a.label]);
