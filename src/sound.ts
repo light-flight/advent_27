@@ -576,6 +576,53 @@ export const sfx = {
     noise({ dur: 0.5, vol: 0.05, filter: 'bandpass', f: 900, to: 5000, q: 0.9, attack: 0.12 });
   },
 
+  /** «Гирлянды»: взяли провод за лампочку — щелчок штекера. */
+  plugPick() {
+    tone({ f: 1900, to: 1300, dur: 0.035, vol: 0.03, type: 'square', attack: 0.001 });
+    noise({ dur: 0.025, vol: 0.05, filter: 'highpass', f: 4500, attack: 0.001 });
+  },
+
+  /** Провод лёг на клетку — тихий «тик», чем длиннее гирлянда, тем выше; back — смотали назад, ниже и тише. */
+  wireStep(len: number, back = false) {
+    const scale = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760, 2093];
+    const f = scale[Math.max(0, Math.min(Math.round(len), scale.length - 1))];
+    tone({ f: back ? f * 0.75 : f, dur: 0.05, vol: back ? 0.016 : 0.026, type: 'triangle', attack: 0.002 });
+    noise({ dur: 0.012, vol: 0.018, filter: 'highpass', f: 5500, attack: 0.001 });
+  },
+
+  /** Протянули поверх чужого провода — «чик» ножницами. */
+  wireCut() {
+    noise({ dur: 0.03, vol: 0.07, filter: 'highpass', f: 3800, attack: 0.001 });
+    noise({ dur: 0.045, vol: 0.045, at: 0.045, filter: 'bandpass', f: 2600, q: 2, attack: 0.001 });
+    tone({ f: 460, to: 280, dur: 0.07, vol: 0.03, type: 'triangle', at: 0.02 });
+  },
+
+  /** Гирлянда замкнулась — щелчок выключателя, тихое «ж-ж» тока и звонкий перелив; у каждого цвета своя нота. */
+  garlandOn(i = 0) {
+    const base = [784, 880, 988, 1047, 1175, 1319, 1480, 1568][i % 8];
+    noise({ dur: 0.02, vol: 0.06, filter: 'highpass', f: 3000, attack: 0.001 });
+    tone({ f: 120, dur: 0.16, vol: 0.012, type: 'sawtooth', at: 0.02, attack: 0.01 });
+    [1, 1.25, 1.5, 2].forEach((m, k) => {
+      tone({ f: base * m, dur: 0.35, vol: 0.04 - k * 0.006, type: 'sine', at: 0.03 + k * 0.05, attack: 0.002 });
+      tone({ f: base * m * 2.76, dur: 0.08, vol: 0.006, type: 'sine', at: 0.03 + k * 0.05, attack: 0.001 });
+    });
+  },
+
+  /** Гирлянду разорвали — лампочки гаснут: «пиу» вниз. */
+  garlandOff() {
+    tone({ f: 900, to: 320, dur: 0.14, vol: 0.028, type: 'triangle', attack: 0.002 });
+  },
+
+  /** Все гирлянды горят — перезвон колокольчиков вверх, тёплый аккорд и мерцающая пыльца. */
+  garlandsShine() {
+    [1047, 1175, 1319, 1568, 1760, 2093, 2349, 2637].forEach((f, i) => {
+      tone({ f, dur: 0.6, vol: 0.035, type: 'sine', at: i * 0.06, attack: 0.002 });
+      tone({ f: f * 2.76, dur: 0.12, vol: 0.008, type: 'sine', at: i * 0.06, attack: 0.001 });
+    });
+    for (const f of [523, 659, 784]) tone({ f, dur: 1.6, vol: 0.03, type: 'triangle', at: 0.05, attack: 0.08 });
+    noise({ dur: 1.4, vol: 0.018, at: 0.1, filter: 'bandpass', f: 7000, to: 11000, q: 2, attack: 0.2 });
+  },
+
   /** Проиграли — грустные три ноты вниз. */
   lose() {
     [N.G5, N.E5].forEach((f, i) => tone({ f, dur: 0.22, vol: 0.06, at: i * 0.26 }));
