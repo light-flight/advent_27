@@ -2034,3 +2034,70 @@ body:has(.game) .sound-toggle {
     transform: perspective(400px) rotateX(90deg);
   }
 }
+
+/* ---------- Игра «Гирлянды» ---------- */
+.gl-face {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 0 var(--ink));
+}
+
+.game-garlands .game-hud {
+  gap: 10px;
+}
+
+.gl-level {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  text-shadow: 0 2px 0 var(--ink);
+}
+
+.gl-step {
+  font-size: 14px;
+  color: #b9c6e6;
+}
+
+.gl-title {
+  font-family: var(--font-head);
+  font-weight: normal;
+  font-size: 18px;
+  line-height: 1.15;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.gl-stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 14px;
+  line-height: 1.15;
+  color: #b9c6e6;
+  white-space: nowrap;
+  text-shadow: 0 2px 0 var(--ink);
+}
+
+.game-garlands .game-banner {
+  top: auto;
+  bottom: calc(26px + var(--safe-bottom));
+}
+
+.game-garlands .game-msg.low {
+  align-items: flex-end;
+  padding-bottom: calc(16px + var(--safe-bottom));
+  background: none;
+}
+
+.game-garlands .game-msg.low .pixel-card {
+  padding: 14px 18px 18px 14px;
+}
+
+.game-garlands .game-msg.low p {
+  margin-bottom: 12px;
+  font-size: 17px;
+}

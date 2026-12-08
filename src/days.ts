@@ -14,7 +14,15 @@ import type { MergeParams } from './games/merge';
 /** «Угадай слово»: слова по порядку, каждое из 5 русских букв (Ё можно — считается как Е). */
 export type WordleParams = { words: string[] };
 
-export type ResidentId = 'snegir' | 'bear' | 'raccoon' | 'snowman' | 'squirrel' | 'owl' | 'cat' | 'fox' | 'gnome' | 'penguin' | 'dedMoroz';
+/**
+ * «Гирлянды»: уровни по порядку. Уровень — строки поля одинаковой длины: «.» — пустая клетка,
+ * буква — лампочка (R Y G B P O V C — цвета в games/garlandsSolver.ts), у каждой буквы ровно две.
+ * После правки проверить: node scripts/garlands.ts check — решение должно быть, и ровно одно.
+ * Новые уровни придумывает node scripts/garlands.ts gen W H пар.
+ */
+export type GarlandsParams = { levels: string[][] };
+
+export type ResidentId = 'snegir' | 'bear' | 'raccoon' | 'snowman' | 'squirrel' | 'owl' | 'cat' | 'fox' | 'gnome' | 'penguin' | 'dedMoroz' | 'deer';
 
 /** Жители окошек. Портреты — SNEGIR (sprites.ts), BEAR_PORTRAIT (games/bearArt.ts), остальные — в residentsArt.ts. */
 export const RESIDENTS: Record<ResidentId, { name: string }> = {
@@ -29,6 +37,7 @@ export const RESIDENTS: Record<ResidentId, { name: string }> = {
   gnome: { name: 'Гном' },
   penguin: { name: 'Пингвин' },
   dedMoroz: { name: 'Дед Мороз' },
+  deer: { name: 'Олень' },
 };
 
 export type Check =
@@ -53,7 +62,9 @@ export type Check =
   /** «Снежная банка»: по желанию — размер банки width×height в арт-пикселях (по умолчанию 100×146). */
   | { type: 'game'; game: 'merge'; params: MergeParams }
   /** Угадай слово: слова по порядку (обычно три), каждое — 5 букв, 6 попыток. Проверки по словарю нет. */
-  | { type: 'game'; game: 'wordle'; params: WordleParams };
+  | { type: 'game'; game: 'wordle'; params: WordleParams }
+  /** Гирлянды: соединить лампочки одного цвета проводами и занять все клетки. Уровни по порядку (обычно три). */
+  | { type: 'game'; game: 'garlands'; params: GarlandsParams };
 
 export type Reward =
   | { kind: 'coupon'; title: string; note?: string }
@@ -213,6 +224,29 @@ export const DAYS: Day[] = [
     check: { type: 'game', game: 'wordle', params: { words: ['ШАРИК', 'ВЬЮГА', 'ДОМИК'] } },
     // ЧЕРНОВИК: награда за 24 декабря не утверждена.
     reward: { kind: 'coupon', title: 'Зимняя прогулка', note: 'Гуляем по заснеженному парку с термосом чая — маршрут выбираешь ты.' },
+  },
+  {
+    date: '2026-12-25',
+    resident: 'deer',
+    // ЧЕРНОВИК: текст реплики ещё не утверждён.
+    line: 'Внемли, о славная! Пред тобою — гордость северных просторов, благороднейший из оленей… *кхм* …слегка запутавшийся в гирляндах. Рога ветвистые, гирлянды коварные — сущий пустяк! Соедини лампочки одного цвета: веди провод пальцем по клеточкам. Провода не пересекаются, и пусть ни одна клетка не пустует.',
+    doneLine: 'Свободен! Рога сияют, как северное сияние… именно так и было задумано. Да, задумано! …Признаюсь по секрету: я опять запутался. Распутаешь ещё разок?',
+    action: 'Распутаем!',
+    replay: { action: 'Распутать снова' },
+    // 5×5 / 6×6 / 7×7, у каждого уровня решение одно (node scripts/garlands.ts check)
+    check: {
+      type: 'game',
+      game: 'garlands',
+      params: {
+        levels: [
+          ['...GB', 'G....', 'Y.R..', '..YRB', '..P.P'],
+          ['...O.Y', 'O.RY.G', 'P.....', '...R..', '..B..G', '..P..B'],
+          ['.....PB', 'VO.....', '....V..', '.G..OP.', '.Y.....', '...GBR.', '..YR...'],
+        ],
+      },
+    },
+    // ЧЕРНОВИК: награда за 25 декабря не утверждена.
+    reward: { kind: 'coupon', title: 'Ужин при свечах', note: 'Гоша готовит ужин, зажигает свечи и гирлянды — а ты просто приходишь к столу.' },
   },
   {
     date: '2026-12-31',
