@@ -28,7 +28,14 @@ export type GarlandsParams = { levels: string[][] };
  */
 export type G2048Params = { star?: 16 | 32 | 64 | 128 | 256 | 512 };
 
-export type ResidentId = 'snegir' | 'bear' | 'raccoon' | 'snowman' | 'squirrel' | 'owl' | 'cat' | 'fox' | 'gnome' | 'penguin' | 'dedMoroz' | 'deer' | 'angel';
+/**
+ * «Рогатка»: сбить снежками снеговиков в крепостях. Уровни — в LEVELS (games/slingshotPhysics.ts),
+ * их проходимость проверяет node scripts/slingshot-sim.ts.
+ * levels — сколько уровней играть (1–3, по умолчанию все три), extraBalls — запасные снежки на каждый уровень (по умолчанию 0).
+ */
+export type SlingshotParams = { levels?: number; extraBalls?: number };
+
+export type ResidentId = 'snegir' | 'bear' | 'raccoon' | 'snowman' | 'squirrel' | 'owl' | 'cat' | 'fox' | 'gnome' | 'penguin' | 'dedMoroz' | 'deer' | 'angel' | 'bunny';
 
 /** Жители окошек. Портреты — SNEGIR (sprites.ts), BEAR_PORTRAIT (games/bearArt.ts), остальные — в residentsArt.ts. */
 export const RESIDENTS: Record<ResidentId, { name: string }> = {
@@ -45,6 +52,7 @@ export const RESIDENTS: Record<ResidentId, { name: string }> = {
   dedMoroz: { name: 'Дед Мороз' },
   deer: { name: 'Олень' },
   angel: { name: 'Ёлочный ангел' },
+  bunny: { name: 'Зайчик' },
 };
 
 export type Check =
@@ -73,7 +81,9 @@ export type Check =
   /** Гирлянды: соединить лампочки одного цвета проводами и занять все клетки. Уровни по порядку (обычно три). */
   | { type: 'game'; game: 'garlands'; params: GarlandsParams }
   /** Звезда на макушку (2048 на новогодних предметах): по желанию — ступень звезды (по умолчанию 512). */
-  | { type: 'game'; game: 'g2048'; params: G2048Params };
+  | { type: 'game'; game: 'g2048'; params: G2048Params }
+  /** Рогатка: снежками по снеговикам-хулиганам. По желанию — сколько уровней и запасные снежки. */
+  | { type: 'game'; game: 'slingshot'; params: SlingshotParams };
 
 export type Reward =
   | { kind: 'coupon'; title: string; note?: string }
@@ -269,6 +279,19 @@ export const DAYS: Day[] = [
     check: { type: 'game', game: 'g2048', params: {} },
     // ЧЕРНОВИК: награда за 26 декабря не утверждена.
     reward: { kind: 'coupon', title: 'Прогулка за огоньками', note: 'Вечером гуляем по городу и ищем самые красивые ёлки и гирлянды — с термосом какао.' },
+  },
+  {
+    date: '2026-12-27',
+    resident: 'bunny',
+    // ЧЕРНОВИК: текст реплики ещё не утверждён.
+    line: 'Эй-эй-эй, слушай сюда! Снеговики-хулиганы стащили мои морковки и приделали себе вместо носов — во наглость, а?! Я им щас покажу! Ты тяни рогатку, целься — и снежком по ним, бац! Ну всё, держитесь, сугробы!',
+    doneLine: 'Хрум-хрум! Все морковки дома, а снеговики больше не задираются. Мы с тобой — гроза сугробов! Слушай… там вроде опять кто-то лепится. Шмальнём ещё разок?',
+    action: 'Держитесь, сугробы!',
+    replay: { action: 'Шмальнём ещё!' },
+    // три уровня: 3, 4 и 6 снежков; проходимость — node scripts/slingshot-sim.ts
+    check: { type: 'game', game: 'slingshot', params: {} },
+    // ЧЕРНОВИК: награда за 27 декабря не утверждена.
+    reward: { kind: 'coupon', title: 'Битва снежками', note: 'Идём во двор и устраиваем настоящую битву снежками — проигравший варит какао.' },
   },
   {
     date: '2026-12-31',

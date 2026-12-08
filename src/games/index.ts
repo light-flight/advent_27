@@ -14,6 +14,7 @@ import { playMerge } from './merge';
 import { playWordle } from './wordle';
 import { playGarlands } from './garlands';
 import { playG2048 } from './g2048';
+import { playSlingshot } from './slingshot';
 
 /** replay — повторная игра по уже пройденному дню: награды в конце не будет. */
 export function playGame(app: Application, check: Check, replay = false): Promise<boolean> {
@@ -44,5 +45,7 @@ export function playGame(app: Application, check: Check, replay = false): Promis
       return playGarlands(app, check.params, replay);
     case 'g2048':
       return playG2048(app, check.params, replay);
+    case 'slingshot':
+      return playSlingshot(app, check.params, replay);
   }
 }

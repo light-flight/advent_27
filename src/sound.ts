@@ -652,6 +652,76 @@ export const sfx = {
     noise({ dur: 0.04, vol: 0.03, filter: 'lowpass', f: 900, attack: 0.001 });
   },
 
+  /** «Рогатка»: резинка тянется — тихий скрип, выше с натяжением. k — натяжение 0..1. */
+  slingPull(k: number) {
+    tone({ f: 180 + k * 260, to: 200 + k * 300, dur: 0.05, vol: 0.025, type: 'sawtooth', attack: 0.004 });
+    noise({ dur: 0.04, vol: 0.02, filter: 'bandpass', f: 900 + k * 900, q: 4 });
+  },
+
+  /** Резинка щёлкнула — «твэнг» и свист снежка. k — сила выстрела 0..1. */
+  slingShot(k: number) {
+    tone({ f: 520, to: 140, dur: 0.16, vol: 0.12, type: 'triangle', attack: 0.001 });
+    tone({ f: 260, to: 90, dur: 0.12, vol: 0.06, type: 'square', attack: 0.001 });
+    noise({ dur: 0.03, vol: 0.12, filter: 'highpass', f: 3000, attack: 0.001 });
+    noise({ dur: 0.3 + k * 0.2, vol: 0.05 + k * 0.04, at: 0.02, filter: 'bandpass', f: 700, to: 2600, q: 1.4, attack: 0.04 });
+  },
+
+  /** Удар по льду — стеклянный «тинь». v — сила 0..1. */
+  iceHit(v: number) {
+    const f = 2400 + Math.random() * 900;
+    tone({ f, dur: 0.18, vol: 0.02 + v * 0.05, type: 'sine', attack: 0.001 });
+    tone({ f: f * 1.53, dur: 0.1, vol: 0.01 + v * 0.025, type: 'sine', attack: 0.001 });
+    noise({ dur: 0.03, vol: 0.02 + v * 0.04, filter: 'highpass', f: 5000, attack: 0.001 });
+  },
+
+  /** Лёд разбился — звон осколков рассыпается вниз. */
+  iceBreak() {
+    noise({ dur: 0.12, vol: 0.16, filter: 'highpass', f: 3500, attack: 0.001 });
+    tone({ f: 180, to: 80, dur: 0.12, vol: 0.12, type: 'triangle', attack: 0.001 });
+    for (let i = 0; i < 9; i++) {
+      const at = 0.02 + i * 0.03 + Math.random() * 0.025;
+      const f = 3600 - i * 180 + Math.random() * 600;
+      tone({ f, dur: 0.12, vol: 0.03 - i * 0.002, type: 'sine', at, attack: 0.001 });
+      noise({ dur: 0.02, vol: 0.03, at, filter: 'bandpass', f: f * 1.4, q: 3 });
+    }
+  },
+
+  /** Удар по дереву — глухой «тук». v — сила 0..1. */
+  woodHit(v: number) {
+    noise({ dur: 0.05, vol: 0.06 + v * 0.18, filter: 'bandpass', f: 700 + Math.random() * 200, q: 4, attack: 0.001 });
+    tone({ f: 200 + Math.random() * 40, to: 120, dur: 0.07, vol: 0.05 + v * 0.15, type: 'triangle', attack: 0.001 });
+  },
+
+  /** Доска треснула — сухой треск. */
+  woodBreak() {
+    for (let i = 0; i < 6; i++) noise({ dur: 0.03, vol: 0.18 - i * 0.02, at: i * 0.025 + Math.random() * 0.01, filter: 'bandpass', f: 1400 + Math.random() * 1600, q: 2, attack: 0.001 });
+    tone({ f: 160, to: 70, dur: 0.2, vol: 0.22, type: 'triangle', attack: 0.001 });
+  },
+
+  /** Снежный блок рассыпался — мягкий «пуф» с хрустом. */
+  snowBreak() {
+    noise({ dur: 0.3, vol: 0.2, filter: 'lowpass', f: 2600, to: 400, attack: 0.002 });
+    noise({ dur: 0.06, vol: 0.1, at: 0.02, filter: 'bandpass', f: 1600, q: 1, attack: 0.002 });
+    tone({ f: 140, to: 60, dur: 0.18, vol: 0.18, type: 'triangle' });
+  },
+
+  /** Снеговик рассыпался, морковка подлетела — «пуф» и пружинистое «бойнь» вверх. */
+  snowmanPop() {
+    noise({ dur: 0.35, vol: 0.24, filter: 'lowpass', f: 3000, to: 300, attack: 0.002 });
+    tone({ f: 120, to: 55, dur: 0.22, vol: 0.25, type: 'triangle' });
+    tone({ f: 330, to: 990, dur: 0.18, vol: 0.06, type: 'square', at: 0.08 });
+    tone({ f: 660, to: 1320, dur: 0.14, vol: 0.04, type: 'triangle', at: 0.12 });
+  },
+
+  /** Морковка упала в корзинку — «хрум» и колокольчик, каждая следующая выше. */
+  carrotIn(i: number) {
+    const notes = [N.C6, 1175, N.E6, N.G6, 1760, N.C7, 2349, 2637, 3136];
+    const f = notes[Math.min(i, notes.length - 1)];
+    noise({ dur: 0.04, vol: 0.08, filter: 'bandpass', f: 2200, q: 1.5, attack: 0.001 });
+    tone({ f, dur: 0.4, vol: 0.05, type: 'sine', at: 0.03, attack: 0.002 });
+    tone({ f: f * 2, dur: 0.2, vol: 0.02, type: 'sine', at: 0.06, attack: 0.002 });
+  },
+
   lose() {
     [N.G5, N.E5].forEach((f, i) => tone({ f, dur: 0.22, vol: 0.06, at: i * 0.26 }));
     tone({ f: N.C5, to: 400, dur: 0.6, vol: 0.06, at: 0.52 });

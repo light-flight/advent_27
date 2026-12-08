@@ -2196,3 +2196,171 @@ body:has(.game) .sound-toggle {
   margin-bottom: 12px;
   font-size: 17px;
 }
+
+/* ---------- Игра «Рогатка» ---------- */
+.game-sling .game-hud {
+  gap: 10px;
+}
+
+.sl-face {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 0 var(--ink));
+}
+
+.sl-level {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  text-shadow: 0 2px 0 var(--ink);
+}
+
+.sl-step {
+  font-size: 14px;
+  line-height: 1.1;
+  color: #b9c6e6;
+}
+
+.sl-title {
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: normal;
+  line-height: 1.1;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.sl-balls {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.sl-ball {
+  width: 15px;
+  height: 15px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 0 var(--ink));
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+
+.sl-ball.used {
+  opacity: 0.25;
+  transform: scale(0.7);
+}
+
+.mg-end .sl-balls {
+  opacity: 0.6;
+}
+
+/* Зайчик тараторит */
+.sl-say {
+  position: absolute;
+  z-index: 1;
+  max-width: 190px;
+  padding: 7px 11px;
+  font-size: 16px;
+  line-height: 1.2;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 4px 0 2px rgba(0, 0, 0, 0.3);
+  transform: translate(-22px, calc(-100% - 12px)) scale(0.6);
+  transform-origin: 22px 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.sl-say::after {
+  content: '';
+  position: absolute;
+  left: 16px;
+  bottom: -8px;
+  width: 8px;
+  height: 8px;
+  background: var(--paper);
+  box-shadow:
+    2px 0 0 var(--ink),
+    -2px 0 0 var(--ink),
+    0 2px 0 var(--ink);
+}
+
+.sl-say.show {
+  opacity: 1;
+  transform: translate(-22px, calc(-100% - 12px)) scale(1);
+}
+
+.game-sling .game-banner {
+  width: max-content;
+  max-width: calc(100% - 32px);
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.game-sling .game-msg.low {
+  align-items: flex-end;
+  padding-bottom: calc(16px + var(--safe-bottom));
+  background: none;
+}
+
+.game-sling .game-msg.low .pixel-card {
+  padding: 14px 18px 18px 14px;
+}
+
+.game-sling .game-msg.low p {
+  margin-bottom: 12px;
+  font-size: 17px;
+}
+
+.sl-hint {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 17px;
+  white-space: nowrap;
+  color: var(--snow);
+  background: rgba(10, 16, 48, 0.55);
+  box-shadow: 0 0 0 2px rgba(185, 198, 230, 0.35);
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.sl-hint.show {
+  opacity: 1;
+}
+
+.sl-hint-arrow {
+  font-size: 24px;
+  line-height: 1;
+  color: var(--gold);
+  animation: sl-hint-pull 1.4s ease-in-out infinite;
+}
+
+@keyframes sl-hint-pull {
+  0%,
+  20% {
+    transform: translate(0, 0);
+  }
+  70% {
+    transform: translate(-8px, 8px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
