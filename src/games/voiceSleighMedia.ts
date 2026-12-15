@@ -3,7 +3,7 @@
 // Громкость голоса — через AnalyserNode, с калибровкой по тишине и сглаживанием.
 // Запись — композит игры и лица в один canvas → MediaRecorder (на iOS — mp4).
 
-type AudioSessionNav = Navigator & { audioSession?: { type: string } };
+import { setMicrophoneActive } from '../sound';
 
 export type Media = {
   stream: MediaStream;
@@ -18,9 +18,7 @@ export type Media = {
 export async function requestMedia(): Promise<Media | null> {
   const md = navigator.mediaDevices;
   if (!md?.getUserMedia) return null;
-  // на iOS захват микрофона нужен режим play-and-record; звук игры по умолчанию «ambient»
-  const session = (navigator as AudioSessionNav).audioSession;
-  if (session) session.type = 'play-and-record';
+  setMicrophoneActive(true);
   const audio: MediaTrackConstraints = { echoCancellation: true, noiseSuppression: true, autoGainControl: false };
   let stream: MediaStream | null = null;
   try {
@@ -37,7 +35,7 @@ export async function requestMedia(): Promise<Media | null> {
     }
   }
   if (!stream) {
-    restoreAudioSession();
+    setMicrophoneActive(false);
     return null;
   }
   let video: HTMLVideoElement | null = null;
@@ -53,16 +51,11 @@ export async function requestMedia(): Promise<Media | null> {
   return { stream, video, audio: stream.getAudioTracks()[0] ?? null };
 }
 
-export function restoreAudioSession(): void {
-  const session = (navigator as AudioSessionNav).audioSession;
-  if (session) session.type = 'ambient';
-}
-
 export function stopMedia(m: Media | null): void {
   if (!m) return;
   for (const t of m.stream.getTracks()) t.stop();
   if (m.video) m.video.srcObject = null;
-  restoreAudioSession();
+  setMicrophoneActive(false);
 }
 
 /**

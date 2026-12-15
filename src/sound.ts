@@ -1,6 +1,6 @@
 // Звуковые эффекты: 8-битный синтез прямо в браузере, без аудиофайлов.
 // iPhone пускает звук только после первого касания, поэтому AudioContext
-// создаём и «будим» на жестах. Беззвучный режим телефона уважаем.
+// создаём и «будим» на жестах.
 
 const KEY = 'advent27:sound';
 
@@ -8,6 +8,24 @@ let ctx: AudioContext | null = null;
 let master: GainNode;
 let noiseBuf: AudioBuffer;
 let enabled = localStorage.getItem(KEY) !== 'off';
+let usingMicrophone = false;
+
+/** На iPhone playback использует громкость медиа даже при выключенном звонке. */
+function syncAudioSession(): void {
+  try {
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+    if (!session) return;
+    const type = usingMicrophone ? 'play-and-record' : enabled && !document.hidden ? 'playback' : 'auto';
+    if (session.type !== type) session.type = type;
+  } catch {
+    // При неполной поддержке Audio Session API оставляем штатный Web Audio.
+  }
+}
+
+export function setMicrophoneActive(active: boolean): void {
+  usingMicrophone = active;
+  syncAudioSession();
+}
 
 export function soundEnabled(): boolean {
   return enabled;
@@ -16,20 +34,22 @@ export function soundEnabled(): boolean {
 export function setSoundEnabled(on: boolean): void {
   enabled = on;
   localStorage.setItem(KEY, on ? 'on' : 'off');
+  syncAudioSession();
   if (ctx) master.gain.setTargetAtTime(on ? 0.6 : 0, ctx.currentTime, 0.02);
 }
 
 /** Подписаться на жесты, чтобы разбудить звук, как только iPhone разрешит. */
 export function initSound(): void {
-  // ambient: телефон на беззвучном — звуков нет, а её музыка в других приложениях не прерывается
-  const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
-  if (session) session.type = 'ambient';
-  const wake = () => void audio();
+  syncAudioSession();
+  const wake = () => {
+    if (enabled && !document.hidden) audio();
+  };
   for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'])
     window.addEventListener(ev, wake, { capture: true, passive: true });
   // свернули приложение — звук на паузу; вернулась — разбудит первый же тап
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) void ctx?.suspend();
+    syncAudioSession();
   });
 }
 
