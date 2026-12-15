@@ -1216,6 +1216,11 @@ body:has(.game) .preview-badge {
   image-rendering: pixelated;
 }
 
+/* Щелчки при вводе кода можно выключить ещё до входа. */
+body:has(.login) .sound-toggle {
+  z-index: 41;
+}
+
 body:has(.game) .sound-toggle {
   display: none;
 }
